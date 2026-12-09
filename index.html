@@ -10,6 +10,22 @@
 .cosmetic figcaption{margin-top:8px}.cosmetic small{display:block;margin-top:4px;color:var(--rarity)}.cosmetic[aria-disabled=true] canvas{opacity:.55}
 .collection-loadout{margin-top:14px}.collection-loadout fieldset{margin:0;min-width:0;border:1px solid #495763;border-radius:10px}
 .gear-preview{display:block;margin:0 auto 8px;background:#182630;border-radius:8px;width:92px;max-width:100%;height:auto}.collection-loadout label+label{margin-top:8px}.case button:disabled{opacity:.55;cursor:default;transform:none}.rewards{color:#ffcf91}
+
+.collection-entry{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 18px;background:linear-gradient(112deg,#ffb66d,#ff9457);color:#18232c;border-color:#ffc895;border-radius:14px}
+.collection-entry:hover{background:#ffbf80}.collection-entry strong{display:block;font-size:clamp(18px,4vw,25px)}.collection-entry small{color:#493630;letter-spacing:0;font:inherit;font-size:13px}.collection-entry-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:#282c36;color:#ffd69e;font-size:25px}.collection-entry-arrow{margin-left:auto;font-size:23px}
+.case-meta{font-size:14px;color:#c1cdcd}.case-guarantee{color:#ffcf91}.collection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.collection-toolbar p{margin:0}
+.upgrade-layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:18px;margin:18px 0}
+.upgrade-item,.upgrade-wheel-card{display:grid;align-content:center;gap:12px;min-width:0;background:#17232e;border:1px solid #495763;border-radius:14px;padding:14px}
+.upgrade-item h3{margin:0}.upgrade-item small{min-height:1.2em;letter-spacing:0}.upgrade-item canvas{width:110px;max-width:100%;height:auto;margin:auto;background:#202f3b;border-radius:10px}
+.upgrade-wheel-card{text-align:center}.upgrade-wheel{position:relative;display:grid;place-items:center;width:min(100%,190px);aspect-ratio:1;margin:auto;border-radius:50%;background:repeating-conic-gradient(#10182340 0deg 1deg,transparent 1deg 15deg),conic-gradient(#76dca3 0 var(--chance),#344450 var(--chance) 100%);box-shadow:0 0 0 1px #637381,inset 0 0 0 3px #10182355}
+.upgrade-wheel::before{content:'';position:absolute;inset:20%;border-radius:50%;background:#17232e;border:1px solid #5b6b76}
+.upgrade-wheel strong{z-index:1;font-size:clamp(22px,6vw,35px);line-height:1;color:#e9fff0}
+.upgrade-pointer{position:absolute;inset:0;transform:rotate(var(--roll,0deg));transition:transform .8s cubic-bezier(.16,.76,.22,1)}
+.upgrade-pointer::before{content:'';position:absolute;top:-3px;left:50%;width:14px;height:19px;background:#ffb66d;clip-path:polygon(0 0,100% 0,50% 100%);transform:translateX(-50%)}
+.upgrade-legend{font-size:13px;color:#c1cdcd}.upgrade-legend::before{content:'';display:inline-block;width:8px;height:8px;background:#76dca3;border-radius:50%;margin-right:5px}
+.upgrade-status{min-height:1.55em;color:#ffcf91}.upgrade-status:focus{outline:none}.upgrade-run:disabled{opacity:.55;cursor:default;transform:none}.upgrade-category{max-width:250px}
+@media (max-width:760px){.upgrade-layout{grid-template-columns:1fr}.upgrade-wheel-card{order:1}}
+@media (prefers-reduced-motion: reduce){.upgrade-pointer{transition:none}}
 </style>
 <header><div><span class="logo">✸</span> ФИТИЛЬ FM</div><small>АРКАДНЫЙ КЛУБ</small></header><main id="ui"></main><footer><span>✦ ФИТИЛЬ FM</span><span>ЛОКАЛЬНАЯ АРКАДА • 1–2 ИГРОКА</span></footer><script>
 'use strict';
@@ -18,10 +34,10 @@ const W=19,H=13,S=48,TAU=Math.PI*2,dirs=[[1,0],[-1,0],[0,1],[0,-1]],rand=n=>Math
 const modes=['Королевская битва','Командная битва','Бой на очки','Выживание'],maps=['Классическая арена','Ледяная арена','Острова','Пустыня','Лабиринт','Вулкан','Процедурная'],types=['Обычная','Мощная','Контактная','Ледяная','Липкая','Мина','Дистанционная','Кластерная'],icons=['●','✸','ϟ','❄','◆','⊙','⌁','✣'],colors=['#ffc16b','#ff734d','#fff15c','#8ee5ff','#e292ff','#8ae39c','#62ccff','#ff9aac'],bonus=['♥','♥+','➤','✸','●+','↻','★','⬡','✊',...icons],names=['Пиксель','Гром','Иней','Шило','Искра','Реверб','Мята','Турбо','Скат','Риф','Шум'],pal=['#5caca2','#8ebcc8','#68a39b','#c69b66','#899d94','#a67b73','#98aa82'];
 const defaults=[['KeyW','KeyS','KeyA','KeyD','Space','KeyE','KeyQ','ShiftLeft'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ControlRight','ShiftRight','Numpad0']],actions=['Вверх','Вниз','Влево','Вправо','Установка / подрыв','Бросок','Удар','Рывок'];
 const rarity = [
-  {name:'Обычный', weight:60, color:'#c0d0d5'},
-  {name:'Редкий', weight:26, color:'#81caff'},
-  {name:'Эпический', weight:11, color:'#dda5ff'},
-  {name:'Легендарный', weight:3, color:'#ffd079'}
+  {name:'Обычный', weight:80, color:'#c0d0d5'},
+  {name:'Редкий', weight:15, color:'#81caff'},
+  {name:'Эпический', weight:4, color:'#dda5ff'},
+  {name:'Легендарный', weight:1, color:'#ffd079'}
 ];
 const cases = {
   skins: {
@@ -96,27 +112,92 @@ function canEquip(kind,id) {
   return !id || d.owned[kind].includes(id)
     || kind==='skins' && basicSkins.some(item => item.id===id);
 }
-class SaveManager{constructor(){this.d={xp:0,kills:0,matches:0,wins:0,music:.15,sfx:.55,mute:false,tokens:0,owned:{skins:[],hats:[]},equipped:{skins:['',''],hats:['','']},keys:defaults.map(a=>[...a]),looks:[0,1],names:['Игрок 1','Игрок 2'],coats:[...playerCoats],heads:[0,0],acc:[0,0],fx:['#ffbb67','#78deff']};try{Object.assign(this.d,JSON.parse(localStorage.getItem('fitil-fm-1')))}catch{}}save(){try{localStorage.setItem('fitil-fm-1',JSON.stringify(this.d))}catch{}}}
+class SaveManager {
+  constructor() {
+    this.d={
+      xp:0,kills:0,matches:0,wins:0,music:.15,sfx:.55,mute:false,tokens:0,
+      owned:{skins:[],hats:[]},equipped:{skins:['',''],hats:['','']},
+      keys:defaults.map(a=>[...a]),looks:[0,1],names:['Игрок 1','Игрок 2'],
+      coats:[...playerCoats],heads:[0,0],acc:[0,0],fx:['#ffbb67','#78deff']
+    };
+    try {
+      Object.assign(this.d,JSON.parse(localStorage.getItem('fitil-fm-1')));
+    } catch {}
+    const data=this.d;
+    const {owned,spins,duplicates}=data;
+    data.owned={};
+    data.spins={};
+    data.duplicates={};
+    for (const kind of Object.keys(cases)) {
+      const inventory=Array.isArray(owned?.[kind]) ? [...new Set(owned[kind])] : [];
+      data.owned[kind]=inventory;
+      const openings=spins?.[kind];
+      data.spins[kind]=Number.isSafeInteger(openings)&&openings>=0 ? openings : 0;
+      data.duplicates[kind]=Object.fromEntries(cases[kind].items.flatMap(({id}) => {
+        const copies=duplicates?.[kind]?.[id];
+        return inventory.includes(id)&&Number.isSafeInteger(copies)&&copies>0 ? [[id,copies]] : [];
+      }));
+    }
+  }
+  save() {
+    try {
+      localStorage.setItem('fitil-fm-1',JSON.stringify(this.d));
+    } catch {}
+  }
+}
 const save=new SaveManager(),d=save.d;
+const caseGuarantees=[0,5,10,20];
+const matchRewards={solo:25,duo:35,win:15};
+function caseGuarantee(kind) {
+  const opening=d.spins[kind]+1;
+  for (let tier=caseGuarantees.length-1;tier>0;tier--) {
+    if (opening%caseGuarantees[tier]===0) return tier;
+  }
+  return null;
+}
 function caseOdds(kind) {
-  return rarity.map(({weight}, tier) => {
-    const items = cases[kind].items.filter(item => item.tier === tier && !d.owned[kind].includes(item.id));
-    return {weight:items.length ? weight : 0, items};
-  });
+  const guarantee=caseGuarantee(kind);
+  return rarity.map(({weight},tier) => ({
+    weight:guarantee===null ? weight : tier===guarantee ? 100 : 0,
+    items:cases[kind].items.filter(item=>item.tier===tier)
+  }));
 }
 function openCase(kind) {
-  const box = cases[kind];
-  if (d.tokens < box.price) return 'Не хватает жетонов.';
-  const odds = caseOdds(kind);
-  const total = odds.reduce((sum, group) => sum + group.weight, 0);
-  if (!total) return 'Эта коллекция уже собрана.';
-  let roll = rand(total);
-  const group = odds.find(entry => (roll -= entry.weight) < 0);
-  const item = pick(group.items);
-  d.tokens -= box.price;
-  d.owned[kind].push(item.id);
+  if (!Object.hasOwn(cases,kind)) return 'Кейс не найден.';
+  const box=cases[kind];
+  if (d.tokens<box.price) return 'Не хватает жетонов.';
+  let roll=rand(100);
+  const group=caseOdds(kind).find(entry => (roll-=entry.weight)<0);
+  const item=pick(group.items);
+  const duplicate=d.owned[kind].includes(item.id);
+  if (duplicate) {
+    d.duplicates[kind][item.id]=(d.duplicates[kind][item.id]??0)+1;
+  } else {
+    d.owned[kind].push(item.id);
+  }
+  d.tokens-=box.price;
+  d.spins[kind]++;
   save.save();
-  return 'Выпало: ' + item.name + ' · ' + rarity[item.tier].name;
+  return 'Выпало: '+item.name+' · '+rarity[item.tier].name+(duplicate?' · повторка':'');
+}
+function upgradeChance(kind,sourceId,targetId) {
+  if (!Object.hasOwn(cases,kind) || !d.duplicates[kind][sourceId] || d.owned[kind].includes(targetId)) return 0;
+  const items=cases[kind].items;
+  const source=items.find(item=>item.id===sourceId);
+  const target=items.find(item=>item.id===targetId);
+  if (!source || !target || target.tier<=source.tier) return 0;
+  return [0,45,22,10][target.tier-source.tier];
+}
+function upgradeItem(kind,sourceId,targetId) {
+  const chance=upgradeChance(kind,sourceId,targetId);
+  if (!chance) return null;
+  const roll=Math.random()*100;
+  const success=roll<chance;
+  const duplicates=d.duplicates[kind];
+  if (--duplicates[sourceId]===0) delete duplicates[sourceId];
+  if (success) d.owned[kind].push(targetId);
+  save.save();
+  return {success,roll,chance};
 }
 class AudioManager{tone(h,t=.1,w='sine',music=false){if(d.mute||!this.ctx)return;let c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=w;o.frequency.setValueAtTime(h,c.currentTime);o.frequency.exponentialRampToValueAtTime(h*.55,c.currentTime+t);g.gain.setValueAtTime(Math.max(.0001,(music?d.music:d.sfx)*.13),c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+t);o.onended=()=>{o.disconnect();g.disconnect()}}unlock(){try{this.ctx??=new AudioContext();this.ctx.resume().catch(()=>{})}catch{}}}
 const audio=new AudioManager();
@@ -202,15 +283,81 @@ class GameState {
   set(screen) {
     const changed=this.value!==screen;
     this.value=screen;
-    input.down.clear();
+    input.reset();
     ui.show();
     if (changed) window.scrollTo(0,0);
   }
 }
-class InputManager{constructor(){this.down=new Set();onkeydown=e=>{if(ui.binding){e.preventDefault();let [p,i]=ui.binding;if(!d.keys.flat().includes(e.code)&&!['Escape','KeyM'].includes(e.code)||e.code===d.keys[p][i])d.keys[p][i]=e.code;ui.binding=null;save.save();ui.show();return}if(e.target.matches('input,select'))return;if(e.code==='KeyM'&&!e.repeat){d.mute=!d.mute;save.save()}if(e.code==='Escape'&&!e.repeat&&['play','pause'].includes(state.value))return state.set(state.value==='play'?'pause':'play');if(state.value!=='play')return;if(d.keys.flat().includes(e.code))e.preventDefault();this.down.add(e.code);if(!e.repeat)game.people.slice(0,game.cfg.humans).forEach((p,i)=>{let a=d.keys[i].indexOf(e.code);if(a>=4)p.act(a)})};onkeyup=e=>this.down.delete(e.code);onblur=()=>{this.down.clear();if(state.value==='play')state.set('pause')}}move(p){let k=d.keys[p.id],v=i=>+this.down.has(k[i]);p.aim(v(3)-v(2),v(1)-v(0))}}
+const easterStrikeImpact=1.15, easterStrikeDuration=3.2;
+const easterCodes=[
+  ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'],
+  ['ArrowUp','ArrowDown','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ArrowRight','ArrowRight','KeyB','KeyA']
+];
+class InputManager {
+  constructor() {
+    this.down=new Set();
+    this.easterKeys=[];
+    onkeydown=e=>this.press(e);
+    onkeyup=e=>this.down.delete(e.code);
+    onblur=()=>{
+      this.reset();
+      if (state.value==='play') state.set('pause');
+    };
+  }
+  reset() {
+    this.down.clear();
+    this.easterKeys.length=0;
+  }
+  checkEasterCode(event) {
+    const letter=event.key?.toLowerCase();
+    const key=letter==='б'?'KeyB':letter==='а'?'KeyA':event.code;
+    const length=easterCodes[0].length;
+    this.easterKeys.push(key);
+    if (this.easterKeys.length>length) this.easterKeys.shift();
+    return easterCodes.some(code=>code.every((part,i)=>part===this.easterKeys[i]));
+  }
+  press(e) {
+    if (ui.binding) {
+      e.preventDefault();
+      const [p,i]=ui.binding;
+      if ((!d.keys.flat().includes(e.code)&&!['Escape','KeyM'].includes(e.code))||e.code===d.keys[p][i]) d.keys[p][i]=e.code;
+      ui.binding=null;
+      save.save();
+      ui.show();
+      return;
+    }
+    if (e.target?.matches?.('input,select')) return;
+    if (e.code==='KeyM'&&!e.repeat) {
+      d.mute=!d.mute;
+      save.save();
+    }
+    if (e.code==='Escape'&&!e.repeat&&['play','pause'].includes(state.value)) {
+      state.set(state.value==='play'?'pause':'play');
+      return;
+    }
+    if (state.value!=='play') return;
+    if (d.keys.flat().includes(e.code)||e.code.startsWith('Arrow')) e.preventDefault();
+    if (game.strike) return;
+    if (!e.repeat&&this.checkEasterCode(e)) {
+      this.reset();
+      game.beginStrike();
+      return;
+    }
+    this.down.add(e.code);
+    if (!e.repeat) game.people.slice(0,game.cfg.humans).forEach((p,i)=>{
+      const action=d.keys[i].indexOf(e.code);
+      if (action>=4) p.act(action);
+    });
+  }
+  move(p) {
+    const k=d.keys[p.id], v=i=>+this.down.has(k[i]);
+    p.aim(v(3)-v(2),v(1)-v(0));
+  }
+}
 const state=new GameState(),input=new InputManager();
 class GameEngine{constructor(){this.cfg={mode:0,map:0,bots:5,humans:1,skill:1,time:120,rounds:1,hp:3,freq:2,friendly:0,box:1,zone:1};this.last=0;this.acc=0;this.anim=0;requestAnimationFrame(t=>this.frame(t))}
-start(){this.round=0;this.elapsed=0;this.history=[];this.roundStart()}roundStart(){let c=this.cfg;this.round++;this.wave=1;this.time=c.time;this.map=new MapManager(c);this.people=[];this.bombs=[];this.explosions=[];this.items=[];this.fx=new ParticleSystem();this.logs=[];this.feed='';this.shake=0;this.drop=2;this.beat=0;this.note=0;this.ring=0;const bots=Math.max(c.bots,c.mode===3||c.humans===1?1:0);
+start(){this.round=0;this.elapsed=0;this.history=[];this.roundStart()}
+roundStart(){let c=this.cfg;this.round++;this.strike=null;this.roundNotice='';this.wave=1;this.time=c.time;this.map=new MapManager(c);this.people=[];this.bombs=[];this.explosions=[];this.items=[];this.fx=new ParticleSystem();this.logs=[];this.feed='';this.shake=0;this.drop=2;this.beat=0;this.note=0;this.ring=0;const bots=Math.max(c.bots,c.mode===3||c.humans===1?1:0);
 this.people=this.map.roundSpawns(c.humans,bots).map((cell,id) => {
   const player=id<c.humans ? new Player(id,cell) : new Bot(id,cell);
   return Object.assign(player,this.history[id]);
@@ -246,9 +393,75 @@ spawnWave() {
   }
   this.feed='Волна '+this.wave;
 }
-step(t){let c=this.cfg;this.time-=t;this.elapsed+=t;this.ring=c.zone?clamp(Math.floor((1-this.time/c.time-.43)*9),0,5):0;if((this.beat-=t)<=0){this.beat=.34;audio.tone([146,220,293,196,164,246,196,220][this.note++%8],.2,'triangle',true)}if((this.drop-=t)<=0){this.drop=7/(c.freq||1);if(c.freq&&this.items.length<16)this.items.push(new PowerUp(this.safeSpawn()));if(this.map.id===5){let i=this.safeSpawn();this.map.a[i]=4}}for(let p of this.people){if(!p.bot)input.move(p);p.step(t)}for(let b of this.bombs)b.step(t);this.bombs=this.bombs.filter(b=>!b.dead);this.explosions=this.explosions.filter(e=>(e.t-=t)>0);this.fx.step(t);this.shake=Math.max(0,this.shake-t);this.items=this.items.filter(v=>{let p=this.people.find(p=>p.alive&&dist(v,p)<.65);if(p)v.take(p);return !p});let alive=this.people.filter(p=>p.alive);if(c.mode===3&&alive.length&&alive.every(p=>!p.bot)&&this.time>0)this.spawnWave()
+beginStrike() {
+  const pos=xy(Math.floor(W/2)+W*Math.floor(H/2));
+  this.strike={x:pos.x*S,y:pos.y*S,elapsed:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  this.feed='Внимание: объект над ареной!';
+  this.logs=[];
+  this.shake=0;
+  audio.tone(620,.48,'triangle');
+}
+stepStrike(t) {
+  const strike=this.strike, old=strike.elapsed;
+  strike.elapsed+=t;
+  this.elapsed+=t;
+  if (old<easterStrikeImpact && strike.elapsed>=easterStrikeImpact) {
+    this.feed='Арена накрыта взрывной волной';
+    audio.tone(105,.85,'triangle');
+    audio.tone(54,1.05,'sine');
+  }
+  if (strike.elapsed>=easterStrikeDuration) this.finish([],true);
+}
+step(t){if(this.strike)return this.stepStrike(t);let c=this.cfg;this.time-=t;this.elapsed+=t;this.ring=c.zone?clamp(Math.floor((1-this.time/c.time-.43)*9),0,5):0;if((this.beat-=t)<=0){this.beat=.34;audio.tone([146,220,293,196,164,246,196,220][this.note++%8],.2,'triangle',true)}if((this.drop-=t)<=0){this.drop=7/(c.freq||1);if(c.freq&&this.items.length<16)this.items.push(new PowerUp(this.safeSpawn()));if(this.map.id===5){let i=this.safeSpawn();this.map.a[i]=4}}for(let p of this.people){if(!p.bot)input.move(p);p.step(t)}for(let b of this.bombs)b.step(t);this.bombs=this.bombs.filter(b=>!b.dead);this.explosions=this.explosions.filter(e=>(e.t-=t)>0);this.fx.step(t);this.shake=Math.max(0,this.shake-t);this.items=this.items.filter(v=>{let p=this.people.find(p=>p.alive&&dist(v,p)<.65);if(p)v.take(p);return !p});let alive=this.people.filter(p=>p.alive);if(c.mode===3&&alive.length&&alive.every(p=>!p.bot)&&this.time>0)this.spawnWave()
 if(this.time<=0||c.mode===0&&alive.length<=1||c.mode===1&&new Set(alive.map(p=>p.team)).size<=1||c.mode===3&&!alive.some(p=>!p.bot))this.finish(alive)}
-finish(alive){let c=this.cfg,w=[];if(c.mode===3)w=alive.some(p=>!p.bot)?this.people.filter(p=>!p.bot):this.people.filter(p=>p.bot);else if(c.mode===1){let score=[0,0];for(let p of alive)score[p.team]+=p.hp;if(score[0]!==score[1])w=this.people.filter(p=>p.team===+(score[1]>score[0]))}else{let pool=c.mode===2?this.people:alive,score=p=>c.mode===2?p.kills-(this.history[p.id]?.kills||0):p.hp;let max=Math.max(...pool.map(score));w=pool.filter(p=>score(p)===max);if(w.length>1)w=[]}w.forEach(p=>p.wins++);this.history=this.people.map(p=>Object.fromEntries(['kills','deaths','damage','items','wins'].map(k=>[k,p[k]])));if(this.round<c.rounds){this.roundStart();return}let top=Math.max(...this.people.map(p=>p.wins)),winners=this.people.filter(p=>p.wins===top&&top>0);this.title=!winners.length?'Ничья':c.mode===1?'Победила команда '+(winners[0].team+1):c.mode===3?(winners[0].bot?'Арена победила':'Волны пройдены'):winners.map(p=>p.name).join(', ')+' — победитель';let won=winners.some(p=>!p.bot),kills=this.people.filter(p=>!p.bot).reduce((a,p)=>a+p.kills,0);d.matches++;d.wins+=+won;d.kills+=kills;this.xp=20+10*kills+40*won;d.xp+=this.xp;this.tokens=(c.humans===2?35:25)+(won?15:0);d.tokens+=this.tokens;save.save();audio.tone(won?760:125,.55,'triangle');state.set('results')}
+roundWinners(alive) {
+  const mode=this.cfg.mode;
+  if (mode===3) {
+    const survived=alive.some(p=>!p.bot);
+    return this.people.filter(p=>p.bot!==survived);
+  }
+  if (mode===1) {
+    const score=[0,0];
+    for (const player of alive) score[player.team]+=player.hp;
+    return score[0]===score[1]?[]:this.people.filter(p=>p.team===+(score[1]>score[0]));
+  }
+  const pool=mode===2?this.people:alive;
+  const score=p=>mode===2?p.kills-(this.history[p.id]?.kills||0):p.hp;
+  const best=Math.max(...pool.map(score));
+  const winners=pool.filter(p=>score(p)===best);
+  return winners.length===1?winners:[];
+}
+finish(alive,forcedDraw=false) {
+  if (forcedDraw) this.roundNotice='После взрыва раунд завершился ничьёй.';
+  else this.roundWinners(alive).forEach(p=>p.wins++);
+  this.history=this.people.map(p=>Object.fromEntries(['kills','deaths','damage','items','wins'].map(k=>[k,p[k]])));
+  if (this.round<this.cfg.rounds) {
+    const notice=this.roundNotice;
+    this.roundStart();
+    if (notice) this.feed=notice;
+    return;
+  }
+  const top=Math.max(...this.people.map(p=>p.wins));
+  const leaders=this.people.filter(p=>p.wins===top&&top>0);
+  const mode=this.cfg.mode;
+  const sides=new Set(leaders.map(p=>mode===1||mode===3?p.team:p.id));
+  const winner=sides.size===1?leaders[0]:undefined;
+  this.title=!winner?'Ничья':mode===1?'Победила команда '+(winner.team+1):mode===3?(winner.bot?'Арена победила':'Волны пройдены'):winner.name+' — победитель';
+  const won=Boolean(winner&&leaders.some(p=>!p.bot));
+  const kills=this.people.filter(p=>!p.bot).reduce((total,p)=>total+p.kills,0);
+  d.matches++;
+  d.wins+=Number(won);
+  d.kills+=kills;
+  this.xp=20+10*kills+40*Number(won);
+  d.xp+=this.xp;
+  this.rewardBase=this.cfg.humans===2?matchRewards.duo:matchRewards.solo;
+  this.rewardBonus=won?matchRewards.win:0;
+  this.tokens=this.rewardBase+this.rewardBonus;
+  d.tokens+=this.tokens;
+  save.save();
+  audio.tone(won?760:125,.55,'triangle');
+  state.set('results');
+}
 frame(now){let dt=Math.min(.1,(now-this.last)/1000);this.last=now;this.anim=now/1000;if(state.value==='play'){this.acc+=dt;while(this.acc>=1/60&&state.value==='play'){this.step(1/60);this.acc-=1/60}if(state.value==='play'){drawArena();if(now>(this.refresh||0)){ui.hud();this.refresh=now+120}}}else if(state.value==='menu')drawHero();requestAnimationFrame(t=>this.frame(t))}}
 const game=new GameEngine();
 
@@ -288,14 +501,58 @@ function playerRing(c,x,y){
   c.lineWidth=2.5;
   c.stroke();
 }
+// Bake the rim and lighting once per collectible; the arena only blits the result.
+const collectibleSprites = new Map();
+const spriteResolution = 4;
+const spriteBounds = {left:28,top:40,width:56,height:60};
+function drawCollectibleSprite(c,paint){
+  let sprite=collectibleSprites.get(paint);
+  if (!sprite) {
+    const {left,top,width,height}=spriteBounds;
+    const art=document.createElement('canvas');
+    art.width=width*spriteResolution;
+    art.height=height*spriteResolution;
+    const ink=art.getContext('2d');
+    ink.save();
+    ink.scale(spriteResolution,spriteResolution);
+    ink.translate(left,top);
+    paint(ink);
+    const light=ink.createLinearGradient(-18,-31,17,14);
+    light.addColorStop(0,'#fff0c736');
+    light.addColorStop(.58,'#fff0c700');
+    light.addColorStop(1,'#33466636');
+    ink.globalCompositeOperation='source-atop';
+    ink.fillStyle=light;
+    ink.fillRect(-left,-top,width,height);
+    ink.restore();
+
+    sprite=document.createElement('canvas');
+    sprite.width=art.width;
+    sprite.height=art.height;
+    const rim=sprite.getContext('2d');
+    const edge=spriteResolution*.8;
+    for (const [x,y] of [[-edge,0],[edge,0],[0,-edge],[0,edge]]) {
+      rim.drawImage(art,x,y);
+    }
+    rim.globalCompositeOperation='source-in';
+    rim.fillStyle='#192735bb';
+    rim.fillRect(0,0,sprite.width,sprite.height);
+    rim.globalCompositeOperation='source-over';
+    rim.drawImage(art,0,0);
+    collectibleSprites.set(paint,sprite);
+  }
+  const {left,top,width,height}=spriteBounds;
+  c.drawImage(sprite,-left,-top,width,height);
+}
 function mascot(c,x,y,scale,color,look,head=0,acc=0,skin,hat){
   c.save();
   c.translate(x,y);
   c.scale(scale,scale);
-  oval(c,0,12,16,5,'#18353c55');
-  if (skin?.sprite) memeSprites[skin.sprite](c);
+  oval(c,0,13,17,4.2,'#172a332f');
+  oval(c,0,13,13,2.7,'#172a334b');
+  if (skin?.sprite) drawCollectibleSprite(c,memeSprites[skin.sprite]);
   else drawMascotBody(c,skin?.color??color,skin?.look??look,head);
-  if (hat) hatSprites[hat.id](c);
+  if (hat) drawCollectibleSprite(c,hatSprites[hat.id]);
   else if (acc) label(c,['','✦','♛'][acc],0,-22,19,'#ffde78');
   c.restore();
 }
@@ -303,6 +560,7 @@ function drawMascotBody(c,color,look,head){
   for (const x of [-12,3]) {
     rect(c,x,4,9,10,4,'#21323b');
     rect(c,x+2,10,5,1.5,1,'#667985');
+    rect(c,x+2,12.5,5,1,.5,'#15242c');
   }
   const shade=c.createLinearGradient(-14,-16,13,10);
   shade.addColorStop(0,'#fffae8');
@@ -311,10 +569,17 @@ function drawMascotBody(c,color,look,head){
   shade.addColorStop(1,'#344757');
   rect(c,-15,-19,30,30,head===1?4:head===2?14:9,'#26343c');
   rect(c,-14,-19,28,27,head===1?4:11,shade);
+  rect(c,-10,-17,20,1.4,.7,'#fff9e385');
   rect(c,-11,-10,22,12,5,'#223541');
   rect(c,-8,-9,16,1.2,1,'#72939f');
-  for (const x of [-7,3]) rect(c,x,-7,4,5,2,'#fff5cf');
-  for (const x of [-10,5]) rect(c,x,4,5,1.4,1,'#27384288');
+  for (const x of [-7,3]) {
+    rect(c,x,-7,4,5,2,'#fff5cf');
+    rect(c,x+1,-6.5,2,1.3,.6,'#fffdf4');
+  }
+  for (const x of [-10,5]) {
+    rect(c,x,3.8,5,1.2,.6,'#27384278');
+    rect(c,x+1,5.6,3,1,.5,'#27384258');
+  }
   label(c,['★','ϟ','♥','◆','✿','✦','☾','✸'][look%8],0,-12,12,'#273842');
   if (look%3===0) {
     rect(c,-4,-27,4,10,2,'#473838');
@@ -1249,6 +1514,108 @@ const hatSprites = {
   },
 };
 function drawHero(){let c=document.querySelector('#hero')?.getContext('2d');if(!c)return;let t=game.anim;c.clearRect(0,0,1000,320);let g=c.createLinearGradient(0,0,1000,320);g.addColorStop(0,'#17464b');g.addColorStop(1,'#328777');c.fillStyle=g;c.fillRect(0,0,1000,320);c.save();c.translate(760,165);c.rotate(-.16);for(let i=8;i>0;i--){c.strokeStyle='#c8e3b629';c.lineWidth=2;c.beginPath();c.arc(0,0,i*35+Math.sin(t)*3,0,TAU);c.stroke()}mascot(c,-40,30+Math.sin(t*2)*4,4.7,'#ff9558',0);mascot(c,107,74+Math.cos(t*2)*4,2.4,'#90d2ef',1);c.restore();for(let i=0;i<16;i++)label(c,'✦',560+(i*83)%450,22+(i*73+t*7)%280,6+i%9,'#ffe9a7')}
+function drawEasterStrike(c,strike){
+  const {x,y,elapsed,reduced}=strike;
+  const impact=easterStrikeImpact;
+  c.save();
+  if (elapsed<impact) {
+    const fall=clamp(elapsed/impact,0,1);
+    const marker=20+22*(1-fall);
+    c.strokeStyle='#ffae72';
+    c.lineWidth=2;
+    c.beginPath();
+    c.ellipse(x,y,marker,marker*.42,0,0,TAU);
+    c.stroke();
+    c.fillStyle='#ffae7233';
+    c.fill();
+    c.setLineDash([6,8]);
+    c.beginPath();
+    c.moveTo(x,y-38);
+    c.lineTo(x,Math.max(4,y-210));
+    c.stroke();
+    c.setLineDash([]);
+
+    const start=Math.min(y,88);
+    const bombY=reduced ? y-52 : start+(y-start)*fall*fall-20;
+    c.save();
+    c.translate(x,bombY);
+    polygon(c,[[-7,-23],[-15,-34],[-12,-15],[12,-15],[15,-34],[7,-23]],'#3c334d');
+    oval(c,0,0,11,24,'#402c40');
+    oval(c,0,-1,9,22,'#70809a');
+    oval(c,-3,-5,3.8,15,'#abb9c5');
+    rect(c,-9,6,18,6,2,'#ffb869');
+    label(c,'✦',0,1,11,'#3b2e44');
+    c.restore();
+
+    if (!reduced) {
+      c.globalAlpha=.72*(1-fall*.55);
+      for (let i=0;i<5;i++){
+        oval(c,x+(i%2===0?-3:3),bombY-43-i*11,3+i*.8,4+i,'#ffc980');
+      }
+    }
+  } else {
+    const time=elapsed-impact;
+    const rise=reduced ? 1 : 1-Math.exp(-time*5);
+    const fade=1-clamp((time-1.1)/1.08,0,.92);
+    const cloudY=y-30-76*rise;
+
+    if (!reduced) {
+      c.fillStyle='rgba(46,27,48,'+(.34*fade)+')';
+      c.fillRect(0,0,c.canvas.width,c.canvas.height);
+      c.fillStyle='rgba(255,230,167,'+(.28*Math.max(0,1-time/.26))+')';
+      c.fillRect(0,0,c.canvas.width,c.canvas.height);
+    }
+
+    const radius=reduced ? 130 : 24+time*350;
+    c.globalAlpha=.85*Math.max(0,1-time/1.65);
+    c.lineWidth=4;
+    c.strokeStyle='#ffd185';
+    c.beginPath();
+    c.ellipse(x,y,radius,radius*.42,0,0,TAU);
+    c.stroke();
+    c.lineWidth=2;
+    c.strokeStyle='#f28a69';
+    c.beginPath();
+    c.ellipse(x,y,radius*.84,radius*.35,0,0,TAU);
+    c.stroke();
+    c.globalAlpha=fade;
+
+    oval(c,x,y,83,17,'#513748');
+    oval(c,x,y-6,64,15,'#805060');
+    oval(c,x,y-9,43,9,'#c07669');
+    oval(c,x,y-12,26,6,'#ffd891');
+
+    for (let i=0;i<6;i++) {
+      const rowY=y-19-(y-19-cloudY)*i/6;
+      const offset=(i%2===0?-1:1)*(3+i*.9);
+      oval(c,x+offset,rowY,14+i,18,'#743e54');
+      oval(c,x+offset-4,rowY-3,10+i*.7,15,'#c86d64');
+      oval(c,x+offset-7,rowY-7,5+i*.4,9,'#ffac72');
+    }
+
+    for (const [dx,dy,rx,ry] of [[-53,3,28,21],[-26,-8,32,28],[11,-15,37,33],[48,-1,31,24],[3,12,48,20]]) {
+      const size=.68+.32*rise;
+      oval(c,x+dx*size,cloudY+dy,rx*size,ry*size,'#673c57');
+      oval(c,x+dx*size-3,cloudY+dy-5,rx*size*.86,ry*size*.78,'#dd7e6a');
+      oval(c,x+dx*size-7,cloudY+dy-11,rx*size*.56,ry*size*.45,'#ffb87d');
+      oval(c,x+dx*size-10,cloudY+dy-14,rx*size*.27,ry*size*.17,'#ffe4a0');
+    }
+
+    if (!reduced) {
+      for (let i=0;i<18;i++) {
+        const angle=i*TAU/18;
+        const arc=(25+time*(75+(i%4)*24));
+        const px=x+Math.cos(angle)*arc;
+        const py=y-17+Math.sin(angle)*arc*.42-time*(23+i%3*9);
+        const length=3+i%3;
+        c.globalAlpha=fade*Math.max(0,1-time/1.8);
+        polygon(c,[[px,py-length],[px+length,py],[px,py+length],[px-length,py]],i%2===0?'#ffe9a7':'#f38666');
+      }
+    }
+  }
+  c.restore();
+}
+
 function drawArena(){let c=document.querySelector('#arena').getContext('2d'),g=game,t=g.anim;c.save();c.clearRect(0,0,W*S,H*S);if(g.shake)c.translate(Math.sin(t*120)*g.shake*12,Math.cos(t*130)*g.shake*12);for(let i=0;i<W*H;i++){let x=i%W*S,y=Math.floor(i/W)*S,a=g.map.a[i];c.fillStyle=a===3?'#1e3746':pal[g.map.id];c.fillRect(x,y,S,S);c.fillStyle=(i+Math.floor(i/W))%3?'#ffffff0d':'#151f2512';c.fillRect(x+1,y+1,S-2,S-2);if(!a){c.fillStyle='#19474622';c.fillRect(x+8+(i*17)%30,y+14,4,2)}if(a===1||a===2){let box=a===2;rect(c,x+2,y+5,44,41,7,box?'#72523d':'#344950');rect(c,x+2,y,44,38,7,box?'#e4ad70':'#728c8c');rect(c,x+6,y+3,36,4,2,box?'#ffcd8b':'#9eb4ab');if(box){c.strokeStyle='#ad774e';c.lineWidth=4;c.strokeRect(x+9,y+8,29,23);c.beginPath();c.moveTo(x+10,y+30);c.lineTo(x+38,y+8);c.stroke()}else rect(c,x+11,y+17,10,3,1,'#586e72')}if(a===4){rect(c,x+2,y+2,44,44,6,'#ac513e');label(c,'≈',x+24,y+31,30,'#ffb251')}if(g.out(i)){c.fillStyle='#bd365c88';c.fillRect(x,y,S,S)}}
 for(let p of g.items){let x=p.x*S,y=p.y*S+Math.sin(t*4+p.x)*2;rect(c,x-13,y-14,26,26,7,'#203742');label(c,bonus[p.kind],x,y+5,17,colors[p.kind%8])}
 for(let b of g.bombs){let x=b.x*S,y=b.y*S,air=Math.sin(Math.PI*clamp(b.flight/.58,0,1))*30;c.strokeStyle=colors[b.type]+'88';c.lineWidth=1.5;c.setLineDash([5,6]);c.beginPath();c.arc(x,y,b.r*S,0,TAU);c.stroke();c.setLineDash([]);oval(c,x,y+7,15,5,'#1b303a66');y-=air;oval(c,x,y,15,15,b.fuse<1&&Math.sin(t*26)>0?'#fff4d3':'#24303d');label(c,icons[b.type],x,y+6,19,colors[b.type]);rect(c,x+3,y-19,4,7,2,'#ad7747');label(c,'✦',x+7,y-16,15,'#ffe3a2')}
@@ -1275,7 +1642,7 @@ for(const p of [...g.people].sort((a,b)=>a.y-b.y)){
   rect(c,x-12,y-29-lift,24,3,1,'#39454b');
   rect(c,x-12,y-29-lift,24*p.hp/p.max,3,1,'#dcff9a');
 }
-for(let e of g.explosions){c.globalAlpha=e.t/.38*.72;for(let i of e.cells){let p=xy(i);oval(c,p.x*S,p.y*S,23,23,e.c);oval(c,p.x*S,p.y*S,13*e.t/.38+3,12,'#fff6bb')}}c.globalAlpha=1;for(let p of g.fx.a){c.globalAlpha=Math.min(1,p.t*3);oval(c,p.x*S,p.y*S,3,3,p.c)}c.restore()}
+for(let e of g.explosions){c.globalAlpha=e.t/.38*.72;for(let i of e.cells){let p=xy(i);oval(c,p.x*S,p.y*S,23,23,e.c);oval(c,p.x*S,p.y*S,13*e.t/.38+3,12,'#fff6bb')}}c.globalAlpha=1;for(let p of g.fx.a){c.globalAlpha=Math.min(1,p.t*3);oval(c,p.x*S,p.y*S,3,3,p.c)}c.restore();if(g.strike)drawEasterStrike(c,g.strike)}
 const esc=s=>String(s).replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v])),tm=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),btn=(s,a,primary=false)=>'<button data-act="'+a+'" class="'+(primary?'primary':'')+'">'+s+'</button>',opt=(v,i,k)=>'<option value="'+i+'" '+(k==i?'selected':'')+'>'+v+'</option>';
 class UIManager{
 collection() {
@@ -1283,20 +1650,84 @@ collection() {
     const odds = caseOdds(kind);
     const total = odds.reduce((sum, group) => sum + group.weight, 0);
     const chances = odds.map(({weight}, tier) => weight ? rarity[tier].name+' '+(weight/total*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%' : '').filter(Boolean);
-    const disabled = !total || d.tokens < box.price;
-    const caption = !total ? 'Коллекция собрана' : 'Открыть за '+box.price+' жет.';
-    return '<article class="case"><h3>'+box.title+'</h3><p><small>'+chances.join(' · ')+'</small></p><button class="primary" data-act="case-'+kind+'" '+(disabled?'disabled':'')+'>'+caption+'</button></article>';
+    const guarantee=caseGuarantee(kind);
+    const next=guarantee===null ? 'Следующая прокрутка: '+chances.join(' · ')
+      : 'Следующая прокрутка: гарантированная редкость — '+rarity[guarantee].name;
+    return '<article class="case"><h3>'+box.title+'</h3><p class="case-meta">Открытий: '+d.spins[kind]+'</p>'+
+      '<p class="case-meta '+(guarantee===null?'':'case-guarantee')+'">'+next+'</p>'+
+      '<button class="primary" data-act="case-'+kind+'" '+(d.tokens<box.price?'disabled':'')+'>Открыть за '+box.price+' жет.</button></article>';
   });
   const collections = Object.entries(cases).map(([kind, box]) => {
     return '<h3>'+(kind==='skins'?'Облики из кейса':box.collection)+' · '+d.owned[kind].length+'/'+box.items.length+'</h3><div class="collection-items">'+box.items.map(item => {
       const locked = !d.owned[kind].includes(item.id);
-      const tier = rarity[item.tier];
-      return '<figure class="cosmetic" '+(locked?'aria-disabled="true"':'')+' style="--rarity:'+tier.color+'"><canvas data-preview="'+kind+'" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas><figcaption>'+item.name+'<small>'+tier.name+' · '+(locked?'Закрыто':'Открыто')+'</small></figcaption></figure>';
+      const tier = rarity[item.tier], copies=d.duplicates[kind][item.id]||0;
+      const status=locked?'Закрыто':copies?'Повторок: '+copies:'Открыто';
+      return '<figure class="cosmetic" '+(locked?'aria-disabled="true"':'')+' style="--rarity:'+tier.color+'"><canvas data-preview="'+kind+'" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas><figcaption>'+item.name+'<small>'+tier.name+' · '+status+'</small></figcaption></figure>';
     }).join('')+'</div>';
   });
-  return '<p class="rewards">Жетоны: <strong>'+d.tokens+'</strong></p><p>За завершение матча: 25 жетонов в одиночку, 35 вдвоём. Если победил хотя бы один игрок, общий баланс пополняется ещё на 15 жетонов.</p><div class="collection-cases">'+cards.join('')+'</div><p class="collection-status" role="status">'+esc(this.caseResult||'Каждый кейс даёт один новый предмет.')+'</p><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(2)+'</div><h3>Базовые облики</h3><div class="collection-items">'+basicSkins.map(item =>
+  return '<div class="collection-toolbar"><p class="rewards">Жетоны: <strong>'+d.tokens+'</strong></p>'+btn('Апгрейдер','upgrade',true)+'</div>'+
+    '<p>За завершение матча начисляется '+matchRewards.solo+' жетонов в одиночку или '+matchRewards.duo+' вдвоём. Победа игрока даёт ещё '+matchRewards.win+' жетонов в общий баланс.</p>'+
+    '<p>Каждый кейс ведёт свой счётчик. В цикле из 20 открытий редкий предмет гарантирован на 5-м и 15-м, эпический на 10-м, легендарный на 20-м.</p>'+
+    '<div class="collection-cases">'+cards.join('')+'</div><p class="collection-status" role="status">'+esc(this.caseResult||'Повторки можно использовать в апгрейдере.')+'</p><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(2)+'</div><h3>Базовые облики</h3><div class="collection-items">'+basicSkins.map(item =>
     '<figure class="cosmetic" style="--rarity:#81caff"><canvas data-preview="skins" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas><figcaption>'+item.name+'<small>Открыт с начала игры</small></figcaption></figure>'
   ).join('')+'</div>'+collections.join('');
+}
+upgradeView() {
+  const kind=this.upgradeKind??'skins';
+  const items=cases[kind].items;
+  const sources=items.filter(item=>d.duplicates[kind][item.id]>0);
+  const source=sources.find(item=>item.id===this.upgradeSource)??sources[0];
+  const targets=source ? items.filter(item=>upgradeChance(kind,source.id,item.id)>0) : [];
+  const target=targets.find(item=>item.id===this.upgradeTarget)??targets[0];
+  this.upgradeSource=source?.id??'';
+  this.upgradeTarget=target?.id??'';
+  const chance=upgradeChance(kind,this.upgradeSource,this.upgradeTarget);
+  const result=this.upgradeResult;
+  const dialChance=result?.chance??chance;
+  const itemCard=(title,key,item,options,placeholder)=>{
+    const preview=item?'<canvas data-preview="'+kind+'" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas>':'';
+    const tier=item?rarity[item.tier]:null;
+    return '<section class="upgrade-item"><h3 id="upgrade-'+key+'-title">'+title+'</h3>'+preview+
+      '<select aria-labelledby="upgrade-'+key+'-title" data-upgrade="'+key+'" '+(!item||this.upgradePending?'disabled':'')+'>'+(item?options:opt(placeholder,'',''))+'</select>'+
+      '<small '+(tier?'style="color:'+tier.color+'"':'')+'>'+(tier?tier.name:'')+'</small></section>';
+  };
+  const sourceOptions=sources.map(item=>opt(item.name+' ×'+d.duplicates[kind][item.id],item.id,this.upgradeSource)).join('');
+  const targetOptions=targets.map(item=>opt(item.name,item.id,this.upgradeTarget)).join('');
+  const message=this.upgradePending?'Прокрутка…':result?.message??'';
+  return btn('← Кейсы и скины','collection')+
+    '<p>Потратьте одну повторку, чтобы попытаться открыть предмет более высокой редкости. Оригинал останется в коллекции.</p>'+
+    '<label class="upgrade-category">Категория<select data-upgrade="kind" '+(this.upgradePending?'disabled':'')+'>'+opt('Облики','skins',kind)+opt('Шапки','hats',kind)+'</select></label>'+
+    '<div class="upgrade-layout">'+itemCard('Повторка','source',source,sourceOptions,'Сначала получите повторку')+
+    '<div class="upgrade-wheel-card"><div class="upgrade-wheel" style="--chance:'+dialChance+'%"><strong>'+dialChance+'%</strong><span class="upgrade-pointer" aria-hidden="true" style="--roll:'+((result?.roll??0)*3.6)+'deg"></span></div><div class="upgrade-legend">'+(result?'Сектор успеха прошлой попытки':'Сектор успеха')+'</div></div>'+
+    itemCard('Цель','target',target,targetOptions,source?'Нет открываемых целей':'Нужна повторка')+'</div>'+
+    '<button class="primary upgrade-run" data-act="upgrade-spin" '+(!chance||this.upgradePending?'disabled':'')+'>Улучшить'+(chance?' · '+chance+'%':'')+'</button>'+
+    '<p class="upgrade-status" role="status" tabindex="-1">'+esc(message)+'</p>';
+}
+runUpgrade() {
+  if (state.value!=='upgrade'||this.upgradePending) return;
+  const target=cosmetics(this.upgradeKind??'skins',this.upgradeTarget);
+  const outcome=upgradeItem(this.upgradeKind??'skins',this.upgradeSource,this.upgradeTarget);
+  if (!outcome) return;
+  this.upgradePending=true;
+  this.root.querySelectorAll('[data-upgrade], [data-act="upgrade-spin"]').forEach(el=>{el.disabled=true;});
+  const status=this.root.querySelector('.upgrade-status');
+  const wheel=this.root.querySelector('.upgrade-wheel');
+  wheel.style.setProperty('--chance',outcome.chance+'%');
+  wheel.querySelector('strong').textContent=outcome.chance+'%';
+  this.root.querySelector('.upgrade-legend').textContent='Сектор успеха';
+  wheel.querySelector('.upgrade-pointer').style.setProperty('--roll',(1080+outcome.roll*3.6)+'deg');
+  status.textContent='Прокрутка…';
+  window.setTimeout(()=>{
+    this.upgradePending=false;
+    this.upgradeResult={
+      ...outcome,
+      message:outcome.success?'Успех! Открыт предмет «'+target.name+'».':'Неудача. Повторка потрачена, оригинал остался в коллекции.'
+    };
+    if (state.value==='upgrade') {
+      this.show();
+      this.root.querySelector('.upgrade-status').focus({preventScroll:true});
+    }
+  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:820);
 }
 loadout(count) {
   return Array.from({length:count},(_,player) =>
@@ -1331,13 +1762,28 @@ if(kind && canEquip(kind,el.value)){
   save.save();
   this.drawLoadout();
 }
+const upgradeField=el.dataset.upgrade;
+if(upgradeField&&!this.upgradePending){
+  if(upgradeField==='kind'){
+    this.upgradeKind=el.value;
+    this.upgradeSource='';
+  }else if(upgradeField==='source'){
+    this.upgradeSource=el.value;
+  }
+  this.upgradeTarget=upgradeField==='target'?el.value:'';
+  this.upgradeResult=null;
+  this.show();
+  this.root.querySelector('[data-upgrade="'+upgradeField+'"]')?.focus({preventScroll:true});
+}
 if(el.dataset.vol){d[el.dataset.vol]=+el.value;save.save()}}}
 action(a){let g=game;if(a==='menu'){this.binding=null;state.set(a)}
 else if(a==='collection'){this.caseResult='';state.set(a)}
+else if(a==='upgrade-spin'){this.runUpgrade()}
 else if(a.startsWith('case-')){this.caseResult=openCase(a.slice(5));this.show()}
 else if(['solo','duo','custom'].includes(a)){if(a!=='custom')g.cfg.humans=a==='solo'?1:2;state.set('setup')}else if(a==='start')g.start();else if(a==='settings'){this.back=state.value;state.set(a)}else if(a==='back')state.set(this.back||'menu');else if(a==='random'){Object.assign(g.cfg,{map:rand(7),mode:rand(4),time:pick([60,120,180]),skill:rand(4),hp:1+rand(5),freq:rand(4),bots:1+rand(11),rounds:1+rand(3),box:rand(2),friendly:rand(2),zone:rand(2)});this.show()}else if(a.startsWith('bind')){this.binding=a.slice(4).split('-').map(Number);this.show()}else state.set(a)}
-show(){let s=state.value,g=game,c=g.cfg,html='',nav=btn('← Главное меню','menu'),panel=(h,b,topNav='')=>'<section class="panel">'+(topNav?'<div class="panel-heading"><h2>'+h+'</h2>'+topNav+'</div>':'<h2>'+h+'</h2>')+b+'</section>',field=(k,title,values)=>'<label>'+title+'<select data-cfg="'+k+'">'+values.map(([i,v])=>opt(v,i,c[k])).join('')+'</select></label>',list=a=>a.map((v,i)=>[i,v]),nums=a=>a.map(v=>[v,v]);if(s==='menu'){html='<section class="hero"><canvas id="hero" width="1000" height="320"></canvas><div><small style="color:#e4e6b7">✦ АРЕНА В ПРЯМОМ ЭФИРЕ</small><h1>ФИТИЛЬ<br><i>FM</i></h1><p>Бросай бомбу. Уходи от взрыва.</p></div></section><div class="grid">'+[['solo','✸','Одиночная игра','Один против ботов'],['duo','◈','Игра вдвоём','Двое за одной клавиатурой'],['custom','⚙','Свой матч','Карты, команды и правила']].map(([a,i,h,v])=>'<button class="card" data-act="'+a+'"><span>'+i+'</span><b>'+h+'</b><small>'+v+'</small></button>').join('')+'</div><div class="actions">'+[['Настройки','settings'],['Управление','controls'],['Правила игры','rules'],['Статистика','stats'],['Кейсы и коллекция','collection']].map(v=>btn(...v)).join('')+'</div>'}
-if(s==='collection')html=panel('Кейсы и коллекция',this.collection(),nav);
+show(){let s=state.value,g=game,c=g.cfg,html='',nav=btn('← Главное меню','menu'),panel=(h,b,topNav='')=>'<section class="panel">'+(topNav?'<div class="panel-heading"><h2>'+h+'</h2>'+topNav+'</div>':'<h2>'+h+'</h2>')+b+'</section>',field=(k,title,values)=>'<label>'+title+'<select data-cfg="'+k+'">'+values.map(([i,v])=>opt(v,i,c[k])).join('')+'</select></label>',list=a=>a.map((v,i)=>[i,v]),nums=a=>a.map(v=>[v,v]);if(s==='menu'){html='<section class="hero"><canvas id="hero" width="1000" height="320"></canvas><div><small style="color:#e4e6b7">✦ АРЕНА В ПРЯМОМ ЭФИРЕ</small><h1>ФИТИЛЬ<br><i>FM</i></h1><p>Бросай бомбу. Уходи от взрыва.</p></div></section><div class="grid">'+[['solo','✸','Одиночная игра','Один против ботов'],['duo','◈','Игра вдвоём','Двое за одной клавиатурой'],['custom','⚙','Свой матч','Карты, команды и правила']].map(([a,i,h,v])=>'<button class="card" data-act="'+a+'"><span>'+i+'</span><b>'+h+'</b><small>'+v+'</small></button>').join('')+'</div><button class="collection-entry" data-act="collection"><span class="collection-entry-icon" aria-hidden="true">✦</span><span><strong>Кейсы и скины</strong><small>Жетоны: '+d.tokens+' · Апгрейдер</small></span><span class="collection-entry-arrow" aria-hidden="true">→</span></button><div class="actions">'+[['Настройки','settings'],['Управление','controls'],['Правила игры','rules'],['Статистика','stats']].map(v=>btn(...v)).join('')+'</div>'}
+if(s==='collection')html=panel('Кейсы и скины',this.collection(),nav);
+if(s==='upgrade')html=panel('Апгрейдер',this.upgradeView(),nav);
 if(s==='setup'){let min=c.humans===1||c.mode===3?1:0;c.bots=Math.max(min,c.bots);html=panel('Подготовка матча','<div class="fields">'+[field('mode','Режим',list(modes)),field('map','Арена',list(maps)),field('humans','Игроки',nums([1,2])),field('bots','Боты',nums(Array.from({length:12-min},(_,i)=>i+min))),field('skill','Сложность',list(['Лёгкая','Средняя','Сложная','Эксперт'])),field('time','Раунд, секунд',nums([60,120,180,300])),field('rounds','Раундов',nums([1,2,3,5])),field('hp','Здоровье',nums([1,2,3,4,5])),field('freq','Усиления',list(['Нет','Редко','Обычно','Часто'])),...['friendly','box','zone'].map((k,i)=>field(k,['Дружественный огонь','Ящики','Сужение зоны'][i],list(['Нет','Да'])))].join('')+'</div><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(c.humans)+'</div><div class="actions">'+btn('Начать бой →','start',true)+btn('⚄ Случайные настройки','random')+'</div>',nav)}
 if(s==='play')html='<div class="row"><h2>'+maps[c.map]+'</h2>'+btn('Ⅱ Пауза','pause')+'</div><div id="hud"></div><canvas id="arena" width="'+W*S+'" height="'+H*S+'"></canvas><div id="players"></div><div id="feed"></div>';
 if(s==='pause')html=panel('Пауза','<div class="actions">'+btn('Продолжить','play',true)+btn('Перезапустить матч','start')+btn('Настройки','settings')+nav+'</div>');
@@ -1345,7 +1791,10 @@ if(s==='rules')html=panel('Правила игры','<p>В королевско�
 if(s==='stats')html=panel('Статистика','<p>Уровень '+(1+Math.floor(d.xp/100))+' · '+d.xp+' XP</p><p>Матчей '+d.matches+' · Побед '+d.wins+' · Поражений / ничьих '+(d.matches-d.wins)+' · Уничтожений '+d.kills+'</p><h3>Достижения</h3><p>'+[[d.matches,'Первый эфир'],[d.wins,'Первая победа'],[d.kills>=10,'Десять нокаутов'],[d.xp>=100,'Корона открыта']].map(([v,n])=>(v?'★ ':'☆ ')+n).join('　')+'</p>'+nav);
 if(s==='controls')html=panel('Управление','<p>Нажмите кнопку и затем свободную клавишу. Esc — пауза, M — звук.</p><table><tr><th>Действие</th><th>Игрок 1</th><th>Игрок 2</th></tr>'+actions.map((v,i)=>'<tr><td>'+v+'</td>'+d.keys.map((k,p)=>'<td>'+btn(this.binding?.join('-')===p+'-'+i?'Нажмите клавишу':k[i],'bind'+p+'-'+i)+'</td>').join('')+'</tr>').join('')+'</table>',nav);
 if(s==='settings'){let controls=(p,prop,title,vals)=>'<label>'+title+'<select data-prop="'+prop+'" data-id="'+p+'">'+vals.map((v,i)=>opt(v,i,d[prop][p])).join('')+'</select></label>';html=panel('Настройки','<div class="fields">'+['music','sfx'].map((k,i)=>'<label>'+['Музыка','Эффекты'][i]+'<input type="range" min="0" max="1" step=".05" data-vol="'+k+'" value="'+d[k]+'"></label>').join('')+'</div>'+[0,1].map(p=>'<h3>Игрок '+(p+1)+'</h3><div class="fields">'+[['names','Имя','text'],['coats','Цвет костюма','color'],['fx','Цвет взрыва','color']].map(([k,n,t])=>'<label>'+n+'<input maxlength="16" type="'+t+'" data-prop="'+k+'" data-id="'+p+'" value="'+esc(d[k][p])+'"></label>').join('')+controls(p,'looks','Боец',names.slice(0,8))+controls(p,'heads','Шлем',['Стандарт','Угловой','Круглый'])+controls(p,'acc','Аксессуар',d.xp>=100?['Нет','Звезда','Корона']:['Нет','Звезда'])+'</div>').join(''),this.back==='pause'?btn('← Назад к паузе','back'):nav)}
-if(s==='results')html=panel(esc(g.title),'<p>'+tm(g.elapsed)+' в бою · +'+g.xp+' XP · <strong class="rewards">+'+g.tokens+' жет.</strong></p><table><tr><th>Боец</th><th>Победы</th><th>Уничтожения</th><th>Смерти</th><th>Урон</th><th>Бонусы</th></tr>'+[...g.people].sort((a,b)=>b.wins-a.wins||b.kills-a.kills).map(p=>'<tr><td>'+esc(p.name)+'</td>'+[p.wins,p.kills,p.deaths,p.damage,p.items].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</table><div class="actions">'+btn('Реванш','start',true)+btn('Кейсы и коллекция','collection')+'</div>',nav);this.root.innerHTML=html;if(s==='collection')this.drawCollection();if(s==='collection'||s==='setup')this.drawLoadout();if(s==='play')this.hud()}
+if(s==='results')html=panel(esc(g.title),'<p>'+tm(g.elapsed)+' в бою · +'+g.xp+' XP</p>'+
+  (g.roundNotice?'<p>'+esc(g.roundNotice)+'</p>':'')+
+  '<p class="rewards">'+g.rewardBase+' жет. за матч'+(g.rewardBonus?' + '+g.rewardBonus+' за победу':'')+
+  ' · <strong>+'+g.tokens+' жет.</strong> · Баланс '+d.tokens+' жет.</p><table><tr><th>Боец</th><th>Победы</th><th>Уничтожения</th><th>Смерти</th><th>Урон</th><th>Бонусы</th></tr>'+[...g.people].sort((a,b)=>b.wins-a.wins||b.kills-a.kills).map(p=>'<tr><td>'+esc(p.name)+'</td>'+[p.wins,p.kills,p.deaths,p.damage,p.items].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</table><div class="actions">'+btn('Реванш','start',true)+btn('Кейсы и скины','collection')+'</div>',nav);this.root.innerHTML=html;if(s==='collection'||s==='upgrade')this.drawCollection();if(s==='collection'||s==='setup')this.drawLoadout();if(s==='play')this.hud()}
 hud(){let g=game,c=g.cfg;document.querySelector('#hud').textContent=modes[c.mode]+'　•　'+tm(Math.max(0,g.time))+'　•　Раунд '+g.round+'/'+c.rounds+'　•　В строю '+g.people.filter(p=>p.alive).length+(c.mode===3?'　•　Волна '+g.wave:'');document.querySelector('#players').innerText=g.people.slice(0,c.humans).map(p=>p.name+'　♥ '+Math.max(0,p.hp)+'/'+p.max+'　'+icons[p.type]+' '+types[p.type]+' ×'+(p.cap-g.bombs.filter(b=>b.owner===p&&!b.dead).length)+'　↻ '+p.cd.toFixed(1)+'с　Удар '+p.hit.toFixed(1)+'с　Рывок '+p.dash.toFixed(1)+'с　Счёт '+p.kills+(p.shield?'　⬡ Щит':'')+(p.inv>.5?'　★ Защита':'')).join('\n');document.querySelector('#feed').textContent=g.logs.length?g.logs.join('　•　'):g.feed}}
 const ui=new UIManager();state.set('menu');
 })();</script></html>
