@@ -14,7 +14,6 @@
 .collection-entry{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 18px;background:linear-gradient(112deg,#ffb66d,#ff9457);color:#18232c;border-color:#ffc895;border-radius:14px}
 .collection-entry:hover{background:#ffbf80}.collection-entry strong{display:block;font-size:clamp(18px,4vw,25px)}.collection-entry small{color:#493630;letter-spacing:0;font:inherit;font-size:13px}.collection-entry-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:#282c36;color:#ffd69e;font-size:25px}.collection-entry-arrow{margin-left:auto;font-size:23px}
 .case-meta{font-size:14px;color:#c1cdcd}.case-guarantee{color:#ffcf91}.collection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.collection-toolbar p{margin:0}
-.cosmetic[data-lost]{border-color:#9c5359}.cosmetic[data-lost] small{color:#ffa7a2}
 .upgrade-console{--gold:#ffbf65;max-width:880px;margin:16px auto 0;padding:clamp(12px,3vw,24px);background:#121b27;border:1px solid #3c5266;border-radius:16px;box-shadow:inset 0 1px #ffffff12}
 .upgrade-toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .upgrade-category{width:min(190px,100%)}.upgrade-category select,.upgrade-item select{background:#121e2c;border-color:#51667a}
@@ -267,6 +266,24 @@
   .results-table-scroll td:first-child{grid-column:1/-1;color:#ffcf91;font-weight:700}
   .results-table-scroll td:not(:first-child)::before{content:attr(data-label);display:block;color:#aab8bc;font-size:12px}
 }
+
+.case-drop{width:min(380px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;text-align:center;padding:clamp(16px,4vw,25px);background:#172531;border:1px solid var(--rarity);border-radius:16px;color:#f8efd9}
+.case-drop[open]{animation:drop-enter .24s ease-out}.case-drop::backdrop{background:#0b111be0}
+@keyframes drop-enter{from{opacity:.5;transform:translateY(8px) scale(.96)}}
+.case-drop h2{margin:0 0 12px;font-size:clamp(21px,6vw,27px)}.case-drop p{margin:9px 0;color:var(--rarity)}.case-drop strong{display:block;font-size:20px;overflow-wrap:anywhere}
+.case-drop-art{display:grid;place-items:center;min-height:145px;margin-bottom:12px;border:1px solid #536578;border-top-color:var(--rarity);border-radius:10px;background:radial-gradient(ellipse at center,#40576b,#152130 75%)}
+.case-drop-art canvas{width:min(100%,165px);height:auto}.case-drop button{width:100%;margin-top:5px;min-height:44px}
+.upgrade-stakes,.upgrade-stock-grid{display:grid;gap:7px;min-width:0}
+.upgrade-stakes{grid-template-columns:repeat(auto-fit,minmax(min(100%,75px),1fr))}
+.upgrade-stock-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,102px),1fr))}
+.upgrade-stake,.upgrade-stock-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px;min-width:0;padding:7px 4px;border-top:2px solid var(--tier);background:#1d2c3b;overflow-wrap:anywhere;line-height:1.15;text-align:center}
+.upgrade-stake{position:relative;font-size:11px}.upgrade-stock-item{font-size:13px}
+.upgrade-stake canvas,.upgrade-stock-item canvas{width:100%;max-width:76px;height:auto;background:none;border-radius:4px}
+.upgrade-stake i{position:absolute;top:3px;right:5px;font:700 14px/1 system-ui;color:#ffcf91}
+.upgrade-stake span,.upgrade-stock-item span{width:100%}.upgrade-stock-item small{font-size:11px;color:#c3d0dc}
+.upgrade-slot-empty,.upgrade-item .upgrade-stake-count,.upgrade-stock p{margin:0;line-height:1.35;color:#aab8bc;font-size:13px}
+.upgrade-stock{margin-top:16px;border-top:1px solid #43586b}.upgrade-stock h3{margin:12px 0}.upgrade-item .upgrade-stake-count{text-align:left}
+@media (prefers-reduced-motion: reduce){.case-drop[open]{animation:none}}
 </style>
 <header><div><span class="logo">✸</span> ФИТИЛЬ FM</div><small>АРКАДНЫЙ КЛУБ</small></header><main id="ui"></main><footer><span>✦ ФИТИЛЬ FM</span><span>ЛОКАЛЬНАЯ АРКАДА • 1–2 ИГРОКА</span></footer><script>
 'use strict';
@@ -369,17 +386,15 @@ class SaveManager {
     data.owned={};
     data.spins={};
     data.duplicates={};
-    data.lost={};
+    delete data.lost;
     data.equipped={};
     for (const kind of Object.keys(cases)) {
-      const lostIds=Array.isArray(lost?.[kind]) ? lost[kind] : [];
-      const removed=cases[kind].items.map(item=>item.id).filter(id=>lostIds.includes(id));
-      data.lost[kind]=removed;
-      const inventory=Array.isArray(owned?.[kind]) ? [...new Set(owned[kind])].filter(id=>!removed.includes(id)) : [];
+      const previouslyLost=Array.isArray(lost?.[kind]) ? lost[kind] : [];
+      const inventory=Array.isArray(owned?.[kind]) ? [...new Set(owned[kind])].filter(id=>!previouslyLost.includes(id)) : [];
       data.owned[kind]=inventory;
       data.equipped[kind]=[0,1].map(player => {
         const id=equipped?.[kind]?.[player];
-        return typeof id==='string'&&!removed.includes(id) ? id : '';
+        return typeof id==='string'&&!previouslyLost.includes(id) ? id : '';
       });
       const openings=spins?.[kind];
       data.spins[kind]=Number.isSafeInteger(openings)&&openings>=0 ? openings : 0;
@@ -396,35 +411,30 @@ class SaveManager {
   }
 }
 const save=new SaveManager(),d=save.d;
-const caseGuarantees=[0,5,10,20];
+const caseGuarantees=[0,10,25,50];
+const maxUpgradeStakes=5;
 const matchRewards={solo:25,duo:35,win:15};
-function availableCaseItems(kind) {
-  return cases[kind].items.filter(item=>!d.lost[kind].includes(item.id));
-}
 function caseGuarantee(kind) {
   const opening=d.spins[kind]+1;
   for (let tier=caseGuarantees.length-1;tier>0;tier--) {
-    if (opening%caseGuarantees[tier]!==0) continue;
-    const availableTiers=availableCaseItems(kind).map(item=>item.tier).filter(level=>level>=tier);
-    return availableTiers.length ? Math.min(...availableTiers) : tier;
+    if (opening%caseGuarantees[tier]===0) return tier;
   }
   return null;
 }
 function caseOdds(kind) {
   const guarantee=caseGuarantee(kind);
-  const available=availableCaseItems(kind);
   return rarity.map(({weight},tier) => {
-    const items=available.filter(item=>item.tier===tier);
+    const items=cases[kind].items.filter(item=>item.tier===tier);
     return {weight:!items.length ? 0 : guarantee===null ? weight : tier===guarantee ? 100 : 0, items};
   });
 }
 function openCase(kind) {
-  if (!Object.hasOwn(cases,kind)) return 'Кейс не найден.';
+  if (!Object.hasOwn(cases,kind)) return {item:null,message:'Кейс не найден.'};
   const box=cases[kind];
-  if (d.tokens<box.price) return 'Не хватает жетонов.';
+  if (d.tokens<box.price) return {item:null,message:'Не хватает жетонов.'};
   const odds=caseOdds(kind);
   const total=odds.reduce((sum,group)=>sum+group.weight,0);
-  if (!total) return 'В кейсе нет доступных предметов для этой прокрутки.';
+  if (!total) return {item:null,message:'В кейсе нет доступных предметов для этой прокрутки.'};
   let roll=rand(total);
   const group=odds.find(entry => (roll-=entry.weight)<0);
   const item=pick(group.items);
@@ -437,38 +447,57 @@ function openCase(kind) {
   d.tokens-=box.price;
   d.spins[kind]++;
   save.save();
-  return 'Выпало: '+item.name+' · '+rarity[item.tier].name+(duplicate?' · повторка':'');
+  return {item,duplicate,message:'Выпало: '+item.name+' · '+rarity[item.tier].name+(duplicate?' · повторка':'')};
 }
 function itemCopies(kind,id) {
   if (!Object.hasOwn(cases,kind) || !d.owned[kind].includes(id)) return 0;
   return 1+(d.duplicates[kind][id]??0);
 }
-function upgradeChance(kind,sourceId,targetId) {
-  if (!itemCopies(kind,sourceId) || itemCopies(kind,targetId) || d.lost[kind].includes(targetId)) return 0;
+function upgradePlan(kind,sourceIds,targetId) {
+  if (!Object.hasOwn(cases,kind) || !Array.isArray(sourceIds) ||
+      !sourceIds.length || sourceIds.length>maxUpgradeStakes || itemCopies(kind,targetId)) return null;
   const items=cases[kind].items;
-  const source=items.find(item=>item.id===sourceId);
   const target=items.find(item=>item.id===targetId);
-  if (!source || !target || target.tier<=source.tier) return 0;
-  return [0,45,22,10][target.tier-source.tier];
+  if (!target) return null;
+  const stakes=new Map();
+  const chances=[];
+  const baseChances=[0,16,6,2];
+  for (const id of sourceIds) {
+    const source=items.find(item=>item.id===id);
+    const copies=(stakes.get(id)??0)+1;
+    if (!source || source.tier>=target.tier || itemCopies(kind,id)<copies) return null;
+    stakes.set(id,copies);
+    chances.push(baseChances[target.tier-source.tier]);
+  }
+  const multipliers=[1,.45,.25,.15,.1];
+  chances.sort((a,b)=>b-a);
+  const weighted=chances.reduce((sum,chance,index)=>sum+chance*multipliers[index],0);
+  return {stakes,chance:Math.round(weighted*10)/10};
 }
-function upgradeItem(kind,sourceId,targetId) {
-  const chance=upgradeChance(kind,sourceId,targetId);
-  if (!chance) return null;
+function upgradeChance(kind,sourceIds,targetId) {
+  return upgradePlan(kind,sourceIds,targetId)?.chance??0;
+}
+function upgradeItem(kind,sourceIds,targetId) {
+  const plan=upgradePlan(kind,sourceIds,targetId);
+  if (!plan) return null;
+  const {stakes,chance}=plan;
   const roll=Math.random()*100;
   const success=roll<chance;
-  const remainingCopies=itemCopies(kind,sourceId)-1;
   const duplicates=d.duplicates[kind];
-  if (remainingCopies>1) duplicates[sourceId]=remainingCopies-1;
-  else delete duplicates[sourceId];
-  const permanentlyLost=!success&&remainingCopies===0;
-  if (!remainingCopies) {
-    d.owned[kind]=d.owned[kind].filter(id=>id!==sourceId);
-    d.equipped[kind]=d.equipped[kind].map(id=>id===sourceId?'':id);
-    if (permanentlyLost) d.lost[kind].push(sourceId);
+  const exhausted=new Set();
+  for (const [id,copies] of stakes) {
+    const remaining=itemCopies(kind,id)-copies;
+    if (remaining>1) duplicates[id]=remaining-1;
+    else delete duplicates[id];
+    if (!remaining) exhausted.add(id);
+  }
+  if (exhausted.size) {
+    d.owned[kind]=d.owned[kind].filter(id=>!exhausted.has(id));
+    d.equipped[kind]=d.equipped[kind].map(id=>exhausted.has(id)?'':id);
   }
   if (success) d.owned[kind].push(targetId);
   save.save();
-  return {success,roll,chance,permanentlyLost,remainingCopies};
+  return {success,roll,chance};
 }
 class AudioManager{tone(h,t=.1,w='sine',music=false){if(d.mute||!this.ctx)return;let c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=w;o.frequency.setValueAtTime(h,c.currentTime);o.frequency.exponentialRampToValueAtTime(h*.55,c.currentTime+t);g.gain.setValueAtTime(Math.max(.0001,(music?d.music:d.sfx)*.13),c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+t);o.onended=()=>{o.disconnect();g.disconnect()}}unlock(){try{this.ctx??=new AudioContext();this.ctx.resume().catch(()=>{})}catch{}}}
 const audio=new AudioManager();
@@ -784,15 +813,17 @@ finish(alive,forcedDraw=false) {
   const mode=this.cfg.mode;
   const sides=new Set(leaders.map(p=>mode===1||mode===3?p.team:p.id));
   const winner=sides.size===1?leaders[0]:undefined;
-  this.title=!winner?'Ничья':mode===1?'Победила команда '+(winner.team+1):mode===3?(winner.bot?'Арена победила':'Волны пройдены'):winner.name+' — победитель';
+  this.matchDraw=!winner;
+  this.title=this.matchDraw?'Ничья':mode===1?'Победила команда '+(winner.team+1):mode===3?(winner.bot?'Арена победила':'Волны пройдены'):winner.name+' — победитель';
   const won=Boolean(winner&&leaders.some(p=>!p.bot));
   const kills=this.people.filter(p=>!p.bot).reduce((total,p)=>total+p.kills,0);
   d.matches++;
   d.wins+=Number(won);
   d.kills+=kills;
-  this.xp=20+10*kills+40*Number(won);
+  this.xp=this.matchDraw?0:20+10*kills+40*Number(won);
   d.xp+=this.xp;
-  this.rewardBase=this.cfg.humans===2?matchRewards.duo:matchRewards.solo;
+  const baseTokens=this.cfg.humans===2?matchRewards.duo:matchRewards.solo;
+  this.rewardBase=this.matchDraw?0:baseTokens;
   this.rewardBonus=won?matchRewards.win:0;
   this.tokens=this.rewardBase+this.rewardBonus;
   d.tokens+=this.tokens;
@@ -2165,10 +2196,11 @@ resultsView() {
     const values=[esc(player.name),player.wins.toLocaleString('ru-RU'),player.kills,player.deaths,player.damage,player.items];
     return '<tr role="row">'+values.map((value,i)=>'<td role="cell" data-label="'+headings[i]+'">'+value+'</td>').join('')+'</tr>';
   }).join('');
-  return '<p>'+tm(g.elapsed)+' в бою · +'+g.xp+' XP</p>'+
+  return '<p>'+tm(g.elapsed)+' в бою'+(g.matchDraw?'':' · +'+g.xp+' XP')+'</p>'+
     (g.roundNotice?'<p>'+esc(g.roundNotice)+'</p>':'')+
-    '<p class="rewards">'+g.rewardBase+' жет. за матч'+(g.rewardBonus?' + '+g.rewardBonus+' за победу':'')+
-    ' · <strong>+'+g.tokens+' жет.</strong> · Баланс '+d.tokens+' жет.</p>'+
+    (g.matchDraw?'<p class="rewards">За ничью жетоны и опыт не начисляются. Баланс '+d.tokens+' жет.</p>':
+      '<p class="rewards">'+g.rewardBase+' жет. за матч'+(g.rewardBonus?' + '+g.rewardBonus+' за победу':'')+
+      ' · <strong>+'+g.tokens+' жет.</strong> · Баланс '+d.tokens+' жет.</p>')+
     '<div class="results-table-scroll" tabindex="0" role="region" aria-label="Результаты игроков"><table role="table">'+
     '<thead role="rowgroup"><tr role="row">'+headings.map(title=>'<th scope="col" role="columnheader">'+title+'</th>').join('')+'</tr></thead>'+
     '<tbody role="rowgroup">'+rows+'</tbody></table></div><div class="actions">'+btn('Реванш','start',true)+btn('Кейсы и скины','collection')+'</div>';
@@ -2188,88 +2220,135 @@ collection() {
   });
   const collections = Object.entries(cases).map(([kind, box]) => {
     return '<h3>'+(kind==='skins'?'Облики из кейса':box.collection)+' · '+d.owned[kind].length+'/'+box.items.length+'</h3><div class="collection-items">'+box.items.map(item => {
-      const lost=d.lost[kind].includes(item.id);
       const copies=itemCopies(kind,item.id);
       const tier=rarity[item.tier];
-      const status=lost?'Утрачен навсегда':copies>1?'Экземпляров: '+copies:copies?'Открыто':'Закрыто';
-      return '<figure class="cosmetic" '+(!copies?'aria-disabled="true" ':'')+(lost?'data-lost ':'')+'style="--rarity:'+tier.color+'"><canvas data-preview="'+kind+'" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas><figcaption>'+item.name+'<small>'+tier.name+' · '+status+'</small></figcaption></figure>';
+      const status=copies>1?'Экземпляров: '+copies:copies?'Открыто':'Закрыто';
+      return '<figure class="cosmetic" '+(!copies?'aria-disabled="true" ':'')+'style="--rarity:'+tier.color+'">'+this.itemPreview(kind,item.id)+'<figcaption>'+item.name+'<small>'+tier.name+' · '+status+'</small></figcaption></figure>';
     }).join('')+'</div>';
   });
   return '<div class="collection-toolbar"><p class="rewards">Жетоны: <strong>'+d.tokens+'</strong></p>'+btn('Апгрейдер','upgrade',true)+'</div>'+
-    '<p>За завершение матча начисляется '+matchRewards.solo+' жетонов в одиночку или '+matchRewards.duo+' вдвоём. Победа игрока даёт ещё '+matchRewards.win+' жетонов в общий баланс.</p>'+
-    '<p>Каждый кейс ведёт свой счётчик. В цикле из 20 открытий на 5-м и 15-м выпадает предмет редкой категории или выше, на 10-м — эпической или выше, на 20-м — легендарной.</p>'+
+    '<p>Матч с победителем приносит '+matchRewards.solo+' жетонов в одиночку или '+matchRewards.duo+' вдвоём. Победа игрока даёт ещё '+matchRewards.win+' жетонов в общий баланс. За ничью жетоны и опыт не начисляются.</p>'+
+    '<p>В каждом кейсе гарантии считаются отдельно. Редкий предмет — каждое '+caseGuarantees[1]+'-е открытие, эпический — каждое '+caseGuarantees[2]+'-е, легендарный — каждое '+caseGuarantees[3]+'-е. При совпадении срабатывает более высокая гарантия.</p>'+
     '<div class="collection-cases">'+cards.join('')+'</div><p class="collection-status" role="status">'+esc(this.caseResult||'Предметы из кейсов можно поставить в апгрейдере.')+'</p><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(2)+'</div><h3>Базовые облики</h3><div class="collection-items">'+basicSkins.map(item =>
     '<figure class="cosmetic" style="--rarity:#81caff"><canvas data-preview="skins" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas><figcaption>'+item.name+'<small>Открыт с начала игры</small></figcaption></figure>'
   ).join('')+'</div>'+collections.join('');
 }
+itemPreview(kind,id) {
+  return '<canvas data-preview="'+kind+'" data-item="'+id+'" width="184" height="156" aria-hidden="true"></canvas>';
+}
+caseDropView() {
+  const {kind,item,duplicate}=this.caseDrop;
+  const tier=rarity[item.tier];
+  return '<dialog class="case-drop" aria-labelledby="case-drop-title" style="--rarity:'+tier.color+'">'+
+    '<h2 id="case-drop-title">'+(duplicate?'Выпал повторный предмет':'Новый предмет')+'</h2>'+
+    '<div class="case-drop-art">'+this.itemPreview(kind,item.id)+'</div><strong>'+item.name+'</strong>'+
+    '<p>'+tier.name+(duplicate?' · Экземпляров: '+itemCopies(kind,item.id):'')+'</p>'+
+    '<button autofocus class="primary" data-act="case-close">Продолжить</button></dialog>';
+}
+showCaseDrop() {
+  const dialog=this.root.querySelector('.case-drop');
+  if (!dialog) return;
+  const {kind}=this.caseDrop;
+  dialog.addEventListener('close',()=>{
+    if (!dialog.isConnected) return;
+    this.caseDrop=null;
+    dialog.remove();
+    this.root.querySelector('[data-act="case-'+kind+'"]')?.focus({preventScroll:true});
+  },{once:true});
+  dialog.showModal();
+}
 upgradeView() {
   const kind=this.upgradeKind??'skins';
   const items=cases[kind].items;
-  const sources=items.filter(item=>itemCopies(kind,item.id)>0);
-  const source=sources.find(item=>item.id===this.upgradeSource)??sources[0];
-  const targets=source?items.filter(item=>upgradeChance(kind,source.id,item.id)>0):[];
+  const owned=items.filter(item=>itemCopies(kind,item.id)>0);
+  const stakes=this.upgradeStakes??[];
+  const counts=new Map();
+  for (const id of stakes) counts.set(id,(counts.get(id)??0)+1);
+  const targets=items.filter(item=>upgradeChance(kind,stakes,item.id)>0);
   const target=targets.find(item=>item.id===this.upgradeTarget)??targets[0];
-  this.upgradeSource=source?.id??'';
   this.upgradeTarget=target?.id??'';
-  const copies=itemCopies(kind,this.upgradeSource);
-  const chance=upgradeChance(kind,this.upgradeSource,this.upgradeTarget);
+  const chance=upgradeChance(kind,stakes,this.upgradeTarget);
+  const percent=value=>value.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
   const result=this.upgradeResult, dialChance=result?.chance??chance;
-  const itemCard=(key,title,item,options,placeholder)=>{
-    const preview=item?'<canvas data-preview="'+kind+'" data-item="'+item.id+'" width="184" height="156" aria-hidden="true"></canvas>':'';
-    const tier=item?rarity[item.tier]:null;
-    return '<section class="upgrade-item"><h3 id="upgrade-'+key+'-title">'+title+'</h3>'+
-      '<div class="upgrade-slot-art">'+preview+'</div>'+
-      '<select aria-labelledby="upgrade-'+key+'-title" data-upgrade="'+key+'" '+(!item||this.upgradePending?'disabled':'')+
-      '>'+(item?options:opt(placeholder,'',''))+'</select>'+
-      '<small '+(tier?'style="--tier:'+tier.color+'"':'')+'>'+(tier?tier.name:'')+'</small></section>';
-  };
-  const sourceOptions=sources.map(item=>opt(item.name+' ×'+itemCopies(kind,item.id),item.id,this.upgradeSource)).join('');
-  const targetOptions=targets.map(item=>opt(item.name,item.id,this.upgradeTarget)).join('');
-  const shortcuts=[10,22,45].map(rate=>{
-    const candidate=targets.find(item=>upgradeChance(kind,this.upgradeSource,item.id)===rate);
-    const disabled=this.upgradePending||!candidate;
-    return '<button data-act="upgrade-target-'+(candidate?.id??'')+'" aria-pressed="'+(rate===chance)+'" '+(disabled?'disabled':'')+'>'+rate+'%</button>';
+
+  const stakeCards=stakes.map((id,i)=>{
+    const item=cosmetics(kind,id);
+    return '<button class="upgrade-stake" data-act="upgrade-remove-'+i+'" aria-label="Убрать из ставки: '+item.name+'" style="--tier:'+rarity[item.tier].color+'" '+(this.upgradePending?'disabled':'')+'>'+
+      this.itemPreview(kind,id)+'<span>'+item.name+'</span><i aria-hidden="true">×</i></button>';
   }).join('');
-  let risk='';
-  if (chance) {
-    risk=copies===1?'Последний экземпляр. При неудаче этот предмет исчезнет навсегда.':
-      'Ставка: 1 из '+copies+' экземпляров. Остальные останутся в коллекции.';
-  } else if (source) risk='Для этой ставки нет доступных предметов более высокой редкости.';
+  const stock=owned.map(item=>{
+    const remaining=itemCopies(kind,item.id)-(counts.get(item.id)??0);
+    const disabled=this.upgradePending||stakes.length>=maxUpgradeStakes||remaining<=0||item.tier===rarity.length-1;
+    return '<button class="upgrade-stock-item" data-act="upgrade-add-'+item.id+'" style="--tier:'+rarity[item.tier].color+'" '+(disabled?'disabled':'')+'>'+
+      this.itemPreview(kind,item.id)+'<span>'+item.name+'</span><small>Доступно: '+remaining+'</small></button>';
+  }).join('');
+  const targetOptions=targets.map(item=>opt(item.name,item.id,this.upgradeTarget)).join('');
+  const choices=new Map();
+  for (const item of targets) {
+    const rate=upgradeChance(kind,stakes,item.id);
+    if (!choices.has(rate)) choices.set(rate,item.id);
+  }
+  const shortcuts=[...choices].sort(([a],[b])=>a-b).map(([rate,id])=>
+    '<button data-act="upgrade-target-'+id+'" aria-pressed="'+(rate===chance)+'" '+(this.upgradePending?'disabled':'')+'>'+percent(rate)+'</button>'
+  ).join('');
   const message=this.upgradePending?'Прокрутка…':result?.message??'';
   return '<section class="upgrade-console">'+
     '<div class="upgrade-toolbar">'+btn('← Кейсы и скины','collection')+
     '<label class="upgrade-category">Категория<select data-upgrade="kind" '+(this.upgradePending?'disabled':'')+'>'+opt('Облики','skins',kind)+opt('Шапки','hats',kind)+'</select></label></div>'+
-    '<div class="upgrade-layout">'+itemCard('source','Ставка',source,sourceOptions,'Нет предметов из кейсов')+
-    '<div class="upgrade-wheel-card"><div class="upgrade-wheel" style="--chance:'+dialChance+'%"><div class="upgrade-dial-text"><strong>'+dialChance+'%</strong><small>Шанс успеха</small></div><span class="upgrade-pointer" aria-hidden="true" style="--roll:'+((result?.roll??0)*3.6)+'deg"></span></div><div class="upgrade-legend">'+(result?'Прошлая попытка':'')+'</div></div>'+
-    itemCard('target','Цель',target,targetOptions,'Нет доступных целей')+'</div>'+
-    '<div class="upgrade-actions"><button class="primary upgrade-run" data-act="upgrade-spin" '+(!chance||this.upgradePending?'disabled':'')+'>Улучшить'+(chance?' · '+chance+'%':'')+'</button>'+
-    '<div class="upgrade-quick" role="group" aria-label="Быстрый выбор цели по шансу"><span>Цель по шансу</span>'+shortcuts+'</div></div>'+
-    (risk?'<p class="upgrade-risk" data-last="'+(copies===1&&chance>0)+'">'+risk+'</p>':'')+
-    '<p class="upgrade-status" role="status" tabindex="-1">'+esc(message)+'</p></section>';
+    '<div class="upgrade-layout"><section class="upgrade-item"><h3>Ставка</h3><p class="upgrade-stake-count">'+stakes.length+' из '+maxUpgradeStakes+'</p>'+
+    (stakeCards?'<div class="upgrade-stakes">'+stakeCards+'</div>':'<p class="upgrade-slot-empty">Выберите предметы в инвентаре ниже.</p>')+'</section>'+
+    '<div class="upgrade-wheel-card"><div class="upgrade-wheel" style="--chance:'+dialChance+'%"><div class="upgrade-dial-text"><strong>'+percent(dialChance)+'</strong><small>Шанс успеха</small></div><span class="upgrade-pointer" aria-hidden="true" style="--roll:'+((result?.roll??0)*3.6)+'deg"></span></div><div class="upgrade-legend">'+(result?'Прошлая попытка':'')+'</div></div>'+
+    '<section class="upgrade-item"><h3 id="upgrade-target-title">Цель</h3><div class="upgrade-slot-art">'+(target?this.itemPreview(kind,target.id):'')+'</div>'+
+    '<select aria-labelledby="upgrade-target-title" data-upgrade="target" '+(!target||this.upgradePending?'disabled':'')+'>'+
+    (target?targetOptions:opt(stakes.length?'Нет доступных целей':'Сначала выберите ставку','',''))+'</select>'+
+    '<small '+(target?'style="--tier:'+rarity[target.tier].color+'"':'')+'>'+(target?rarity[target.tier].name:'')+'</small></section></div>'+
+    '<div class="upgrade-actions"><button class="primary upgrade-run" data-act="upgrade-spin" '+(!chance||this.upgradePending?'disabled':'')+'>Улучшить'+(chance?' · '+percent(chance):'')+'</button>'+
+    (shortcuts?'<div class="upgrade-quick" role="group" aria-label="Быстрый выбор цели по шансу"><span>Цель по шансу</span>'+shortcuts+'</div>':'')+'</div>'+
+    (stakes.length?'<p class="upgrade-risk">Все экземпляры ставки расходуются. Предмет, которого больше нет в коллекции, можно снова открыть в кейсе.</p>':'')+
+    '<p class="upgrade-status" role="status" tabindex="-1">'+esc(message)+'</p>'+
+    '<section class="upgrade-stock"><h3>В инвентаре</h3>'+
+    (stock?'<div class="upgrade-stock-grid">'+stock+'</div>':'<p>Предметы из кейсов появятся здесь.</p>')+'</section></section>';
+}
+editUpgradeStake(action) {
+  if (state.value!=='upgrade'||this.upgradePending) return;
+  const kind=this.upgradeKind??'skins';
+  const stakes=this.upgradeStakes??[];
+  if (action.startsWith('upgrade-add-')) {
+    const id=action.slice('upgrade-add-'.length);
+    const copies=stakes.filter(value=>value===id).length;
+    if (stakes.length>=maxUpgradeStakes||copies>=itemCopies(kind,id)) return;
+    this.upgradeStakes=[...stakes,id];
+  } else {
+    const index=Number(action.slice('upgrade-remove-'.length));
+    this.upgradeStakes=stakes.filter((_,i)=>i!==index);
+  }
+  this.upgradeResult=null;
+  this.show();
+  const original=this.root.querySelector('[data-act="'+action+'"]:enabled');
+  (original??this.root.querySelector('.upgrade-stock-item:enabled'))?.focus({preventScroll:true});
 }
 runUpgrade() {
   if (state.value!=='upgrade'||this.upgradePending) return;
   const kind=this.upgradeKind??'skins';
-  const source=cosmetics(kind,this.upgradeSource);
+  const stakes=this.upgradeStakes??[];
   const target=cosmetics(kind,this.upgradeTarget);
-  const outcome=upgradeItem(kind,this.upgradeSource,this.upgradeTarget);
+  const outcome=upgradeItem(kind,stakes,this.upgradeTarget);
   if (!outcome) return;
   this.upgradePending=true;
-  this.root.querySelectorAll('[data-upgrade], [data-act="upgrade-spin"], .upgrade-quick button').forEach(el=>{el.disabled=true;});
+  this.upgradeStakes=[];
+  this.upgradeTarget='';
+  this.root.querySelectorAll('[data-upgrade], [data-act="upgrade-spin"], .upgrade-quick button, .upgrade-stake, .upgrade-stock-item').forEach(el=>{el.disabled=true;});
   const status=this.root.querySelector('.upgrade-status');
   const wheel=this.root.querySelector('.upgrade-wheel');
   wheel.style.setProperty('--chance',outcome.chance+'%');
-  wheel.querySelector('strong').textContent=outcome.chance+'%';
+  wheel.querySelector('strong').textContent=outcome.chance.toLocaleString('ru-RU')+'%';
   this.root.querySelector('.upgrade-legend').textContent='';
   wheel.querySelector('.upgrade-pointer').style.setProperty('--roll',(1080+outcome.roll*3.6)+'deg');
   status.textContent='Прокрутка…';
   window.setTimeout(()=>{
     this.upgradePending=false;
-    let message='Успех! Открыт предмет «'+target.name+'». Ставка израсходована.';
-    if (!outcome.success) {
-      message=outcome.permanentlyLost?'Неудача. Предмет «'+source.name+'» утрачен навсегда.':
-        'Неудача. Один экземпляр потрачен. Осталось: '+outcome.remainingCopies+'.';
-    }
+    const message=outcome.success?'Успех! Открыт предмет «'+target.name+'». Ставка израсходована.':
+      'Неудача. Израсходовано предметов: '+stakes.length+'.';
     this.upgradeResult={...outcome,message};
     if (state.value==='upgrade') {
       this.show();
@@ -2314,9 +2393,7 @@ const upgradeField=el.dataset.upgrade;
 if(upgradeField&&!this.upgradePending){
   if(upgradeField==='kind'){
     this.upgradeKind=el.value;
-    this.upgradeSource='';
-  }else if(upgradeField==='source'){
-    this.upgradeSource=el.value;
+    this.upgradeStakes=[];
   }
   this.upgradeTarget=upgradeField==='target'?el.value:'';
   this.upgradeResult=null;
@@ -2325,18 +2402,28 @@ if(upgradeField&&!this.upgradePending){
 }
 if(el.dataset.vol){d[el.dataset.vol]=+el.value;save.save()}}}
 action(a){let g=game;if(a==='menu'){this.binding=null;state.set(a)}
-else if(a==='collection'){this.caseResult='';state.set(a)}
+else if(a==='collection'){this.caseResult='';this.caseDrop=null;state.set(a)}
 else if(a==='upgrade-spin'){this.runUpgrade()}
-else if(a.startsWith('upgrade-target-')&&!this.upgradePending){
+else if(a.startsWith('upgrade-add-')||a.startsWith('upgrade-remove-')){this.editUpgradeStake(a)}
+else if(a.startsWith('upgrade-target-')){
+  if (state.value!=='upgrade'||this.upgradePending) return;
   this.upgradeTarget=a.slice('upgrade-target-'.length);
   this.upgradeResult=null;
   this.show();
   this.root.querySelector('.upgrade-quick [aria-pressed=true]')?.focus({preventScroll:true});
 }
-else if(a.startsWith('case-')){this.caseResult=openCase(a.slice(5));this.show()}
+else if(a==='case-close'){this.root.querySelector('.case-drop')?.close()}
+else if(a.startsWith('case-')){
+  if (state.value!=='collection'||this.root.querySelector('.case-drop[open]')) return;
+  const kind=a.slice(5);
+  const result=openCase(kind);
+  this.caseResult=result.message;
+  this.caseDrop=result.item?{kind,...result}:null;
+  this.show();
+}
 else if(['solo','duo','custom'].includes(a)){if(a!=='custom')g.cfg.humans=a==='solo'?1:2;state.set('setup')}else if(a==='start')g.start();else if(a==='settings'){this.back=state.value;state.set(a)}else if(a==='back')state.set(this.back||'menu');else if(a==='random'){Object.assign(g.cfg,{map:rand(7),mode:rand(4),time:pick([60,120,180]),skill:rand(4),hp:1+rand(5),freq:rand(4),bots:1+rand(11),rounds:1+rand(3),box:rand(2),friendly:rand(2),zone:rand(2)});this.show()}else if(a.startsWith('bind')){this.binding=a.slice(4).split('-').map(Number);this.show()}else state.set(a)}
 show(){let s=state.value,g=game,c=g.cfg,html='',nav=btn('← Главное меню','menu'),panel=(h,b,topNav='')=>'<section class="panel">'+(topNav?'<div class="panel-heading"><h2>'+h+'</h2>'+topNav+'</div>':'<h2>'+h+'</h2>')+b+'</section>',field=(k,title,values)=>'<label>'+title+'<select data-cfg="'+k+'">'+values.map(([i,v])=>opt(v,i,c[k])).join('')+'</select></label>',list=a=>a.map((v,i)=>[i,v]),nums=a=>a.map(v=>[v,v]);if(s==='menu'){html='<section class="hero"><canvas id="hero" width="1000" height="320"></canvas><div><small style="color:#e4e6b7">✦ АРЕНА В ПРЯМОМ ЭФИРЕ</small><h1>ФИТИЛЬ<br><i>FM</i></h1><p>Бросай бомбу. Уходи от взрыва.</p></div></section><div class="grid">'+[['solo','✸','Одиночная игра','Один против ботов'],['duo','◈','Игра вдвоём','Двое на одном устройстве'],['custom','⚙','Свой матч','Карты, команды и правила']].map(([a,i,h,v])=>'<button class="card" data-act="'+a+'"><span>'+i+'</span><b>'+h+'</b><small>'+v+'</small></button>').join('')+'</div><button class="collection-entry" data-act="collection"><span class="collection-entry-icon" aria-hidden="true">✦</span><span><strong>Кейсы и скины</strong><small>Жетоны: '+d.tokens+' · Апгрейдер</small></span><span class="collection-entry-arrow" aria-hidden="true">→</span></button><div class="actions">'+[['Настройки','settings'],['Управление','controls'],['Правила игры','rules'],['Статистика','stats']].map(v=>btn(...v)).join('')+'</div>'}
-if(s==='collection')html=panel('Кейсы и скины',this.collection(),nav);
+if(s==='collection')html=panel('Кейсы и скины',this.collection(),nav)+(this.caseDrop?this.caseDropView():'');
 if(s==='upgrade')html=panel('Апгрейдер',this.upgradeView(),nav);
 if(s==='setup'){let min=c.humans===1||c.mode===3?1:0;c.bots=Math.max(min,c.bots);html=panel('Подготовка матча','<div class="fields match-setup-fields">'+[field('mode','Режим',list(modes)),field('map','Арена',list(maps)),field('humans','Игроки',nums([1,2])),field('bots','Боты',nums(Array.from({length:12-min},(_,i)=>i+min))),field('skill','Сложность',list(['Лёгкая','Средняя','Сложная','Эксперт'])),field('time','Раунд, секунд',nums([60,120,180,300])),field('rounds','Раундов',nums([1,2,3,5])),field('hp','Здоровье',nums([1,2,3,4,5])),field('freq','Усиления',list(['Нет','Редко','Обычно','Часто'])),...['friendly','box','zone'].map((k,i)=>field(k,['Дружественный огонь','Ящики','Сужение зоны'][i],list(['Нет','Да'])))].join('')+'</div><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(c.humans)+'</div><div class="actions">'+btn('Начать бой →','start',true)+btn('⚄ Случайные настройки','random')+'</div>',nav)}
 if(s==='play')html=this.playView();
@@ -2345,7 +2432,7 @@ if(s==='rules')html=panel('Правила игры','<p>В королевско�
 if(s==='stats')html=panel('Статистика','<p>Уровень '+(1+Math.floor(d.xp/100))+' · '+d.xp+' XP</p><p>Матчей '+d.matches+' · Побед '+d.wins+' · Поражений / ничьих '+(d.matches-d.wins)+' · Уничтожений '+d.kills+'</p><h3>Достижения</h3><p>'+[[d.matches,'Первый эфир'],[d.wins,'Первая победа'],[d.kills>=10,'Десять нокаутов'],[d.xp>=100,'Корона открыта']].map(([v,n])=>(v?'★ ':'☆ ')+n).join('　')+'</p>'+nav);
 if(s==='controls')html=panel('Управление','<p class="touch-help">В матче удерживайте и отклоняйте джойстик для движения. Бомба, бросок, удар и рывок находятся рядом. В игре вдвоём у каждого свои кнопки.</p><p>Чтобы изменить клавиатурное управление, нажмите кнопку и затем свободную клавишу. Esc — пауза, M — звук.</p><table><tr><th>Действие</th><th>Игрок 1</th><th>Игрок 2</th></tr>'+actions.map((v,i)=>'<tr><td>'+v+'</td>'+d.keys.map((k,p)=>'<td>'+btn(this.binding?.join('-')===p+'-'+i?'Нажмите клавишу':k[i],'bind'+p+'-'+i)+'</td>').join('')+'</tr>').join('')+'</table>',nav);
 if(s==='settings'){let controls=(p,prop,title,vals)=>'<label>'+title+'<select data-prop="'+prop+'" data-id="'+p+'">'+vals.map((v,i)=>opt(v,i,d[prop][p])).join('')+'</select></label>';html=panel('Настройки','<div class="fields">'+['music','sfx'].map((k,i)=>'<label>'+['Музыка','Эффекты'][i]+'<input type="range" min="0" max="1" step=".05" data-vol="'+k+'" value="'+d[k]+'"></label>').join('')+'</div>'+[0,1].map(p=>'<h3>Игрок '+(p+1)+'</h3><div class="fields">'+[['names','Имя','text'],['coats','Цвет костюма','color'],['fx','Цвет взрыва','color']].map(([k,n,t])=>'<label>'+n+'<input maxlength="16" type="'+t+'" data-prop="'+k+'" data-id="'+p+'" value="'+esc(d[k][p])+'"></label>').join('')+controls(p,'looks','Боец',names.slice(0,8))+controls(p,'heads','Шлем',['Стандарт','Угловой','Круглый'])+controls(p,'acc','Аксессуар',d.xp>=100?['Нет','Звезда','Корона']:['Нет','Звезда'])+'</div>').join(''),this.back==='pause'?btn('← Назад к паузе','back'):nav)}
-if(s==='results')html=panel(esc(g.title),this.resultsView(),nav);this.root.innerHTML=html;if(s==='collection'||s==='upgrade')this.drawCollection();if(s==='collection'||s==='setup')this.drawLoadout();if(s==='play')this.hud()}
+if(s==='results')html=panel(esc(g.title),this.resultsView(),nav);this.root.innerHTML=html;if(s==='collection'||s==='upgrade')this.drawCollection();if(s==='collection'&&this.caseDrop)this.showCaseDrop();if(s==='collection'||s==='setup')this.drawLoadout();if(s==='play')this.hud()}
 hud(){let g=game,c=g.cfg;const hudParts=[modes[c.mode],tm(Math.max(0,g.time)),'Раунд '+g.round+'/'+c.rounds,'В строю '+g.people.filter(p=>p.alive).length];
 if(c.mode===3)hudParts.push('Волна '+g.wave);
 document.querySelector('#hud').textContent=hudParts.join(input.touchLayout.matches?' · ':'　•　');document.querySelector('#players').innerText=g.people.slice(0,c.humans).map(p=>p.name+'　♥ '+Math.max(0,p.hp)+'/'+p.max+'　'+icons[p.type]+' '+types[p.type]+' ×'+(p.cap-g.bombs.filter(b=>b.owner===p&&!b.dead).length)+'　↻ '+p.cd.toFixed(1)+'с　Удар '+p.hit.toFixed(1)+'с　Рывок '+p.dash.toFixed(1)+'с　Счёт '+p.kills+(p.shield?'　⬡ Щит':'')+(p.inv>.5?'　★ Защита':'')).join('\n');document.querySelector('#feed').textContent=g.logs.length?g.logs.join('　•　'):g.feed}}
