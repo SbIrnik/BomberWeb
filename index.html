@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Фитиль FM — арена</title><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Фитиль FM — арена</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101823;color:#f8efd9;font:16px system-ui,Arial,sans-serif}header,footer,main{max-width:1180px;margin:auto;padding:20px 4vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #394552;font-weight:900;letter-spacing:2px}.logo{background:#ff854a;color:#18202a;padding:6px 9px;border-radius:8px}.tiny,footer,small{font:12px monospace;letter-spacing:1px;color:#aab8bc}main{padding-top:32px}.hero{position:relative;overflow:hidden;background:#134b52;border:1px solid #42676a;border-radius:22px;min-height:320px;display:flex;align-items:center;padding:36px 5%;isolation:isolate}.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hero h1{font-size:clamp(54px,8vw,108px);letter-spacing:-.08em;line-height:.84;margin:16px 0 22px;transform:rotate(-4deg);text-shadow:3px 6px #19313b}.hero h1 i{color:#ff9959}.hero p{color:#ffdbad;font-weight:700}.grid,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.grid{margin:16px 0}.card,button,select,input{font:inherit;color:inherit}.card,button{cursor:pointer;transition:transform .15s,background .15s}button{background:#283643;border:1px solid #495763;border-radius:10px;padding:11px 16px;font-weight:700}button:hover{background:#3a4b55;transform:translateY(-2px)}.card{text-align:left;padding:20px;background:#23333d}.card b{display:block;font-size:21px;margin:9px 0}.card span{font-size:25px;color:#ffc581}.primary{background:#ff9959;color:#18232c;border-color:#ffc293}.primary:hover{background:#ffb77c}.panel{padding:24px;border:1px solid #394956;background:#1a2531;border-radius:16px;animation:enter .2s ease-out}@keyframes enter{from{opacity:.3;transform:translateY(5px)}}label{display:flex;flex-direction:column;gap:7px;color:#c1cdcd;font-size:14px}select,input{background:#101b25;border:1px solid #475661;padding:8px;border-radius:6px;color:#fff;max-width:100%}input[type=color]{width:100%;height:38px}h2{font-size:32px;margin:0 0 20px;letter-spacing:-1px}h3{margin:20px 0 10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}#arena{width:100%;max-height:68vh;object-fit:contain;display:block;background:#101923;border-radius:12px}#hud,#players,#feed{padding:8px 0;font:14px monospace;line-height:1.55}#feed{color:#ffc287;min-height:32px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:6px;border-bottom:1px solid #384752}footer{border-top:1px solid #35424c;margin-top:24px}kbd{background:#354653;padding:3px 5px;border-radius:4px}
 .panel-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}.panel-heading h2{margin:0}
 .collection-cases,.collection-loadout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
@@ -39,6 +39,234 @@
 .upgrade-status{min-height:1.4em;color:#ffcf91;margin:10px 0 0}.upgrade-status:focus{outline:none}
 @media (max-width:650px){.upgrade-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.upgrade-wheel-card{grid-column:1/-1;order:1}.upgrade-actions{grid-template-columns:1fr}.upgrade-item{padding:8px}.upgrade-slot-art{min-height:90px}}
 @media (prefers-reduced-motion: reduce){.upgrade-pointer{transition:none}}
+
+.touch-controller,.touch-help{display:none}
+@media (pointer:coarse) {
+  body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  body:has(.match-screen){padding:0}
+  body:has(.match-screen)>header,body:has(.match-screen)>footer{display:none}
+  #ui:has(.match-screen){padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .match-header{flex-wrap:nowrap;gap:8px}.match-header h2{margin:0;font-size:clamp(17px,5vw,25px);line-height:1.1}.match-header button{flex:none;padding:8px 11px;min-height:44px}
+  .match-screen #hud,.match-screen #players,.match-screen #feed{font-size:12px;padding:4px 0;line-height:1.3}
+  .match-status{min-width:0;overflow-wrap:anywhere}.match-status #players{color:#d7e5df}
+  .match-screen #feed{min-height:0}.match-screen #feed:empty{display:none}
+  .match-screen #arena{height:auto;max-height:none;border-radius:8px}
+  .arena-layout{--control-accent:#ffab70;display:grid;gap:7px;align-items:center}
+  .touch-controller{display:grid;grid-template-columns:minmax(76px,112px) minmax(0,200px);justify-content:space-between;align-items:center;gap:6px 12px;padding:6px 8px;background:#1a2531;border:1px solid #495763;border-radius:12px}
+  .touch-controller[data-touch-panel="1"]{--control-accent:#9cdcef}
+  .touch-player{grid-column:1/-1;color:var(--control-accent);font-weight:800;font-size:12px;line-height:1}
+  .touch-stick{position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(100%,108px);justify-self:center;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #698187;border-radius:50%;background:radial-gradient(circle,#253b45,#18252f);color:#c1cdcd}
+  .touch-stick-knob{pointer-events:none;position:absolute;width:37%;aspect-ratio:1;border:2px solid var(--control-accent);border-radius:50%;background:#40555f;box-shadow:0 2px 6px #101823a0;transform:translate(var(--stick-x,0px),var(--stick-y,0px))}
+  .touch-stick-directions{pointer-events:none;position:absolute;inset:7px}
+  .touch-stick-directions span{position:absolute;width:8px;height:7px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .touch-stick-directions span:nth-child(1){top:0;left:50%;transform:translateX(-50%)}
+  .touch-stick-directions span:nth-child(2){right:0;top:50%;transform:translateY(-50%) rotate(90deg)}
+  .touch-stick-directions span:nth-child(3){bottom:0;left:50%;transform:translateX(-50%) rotate(180deg)}
+  .touch-stick-directions span:nth-child(4){left:0;top:50%;transform:translateY(-50%) rotate(-90deg)}
+  .touch-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .touch-actions button{touch-action:none;user-select:none;-webkit-user-select:none;min-width:0;min-height:44px;padding:5px 2px;font-size:clamp(11px,3.5vw,14px);line-height:1.05}
+  .touch-actions button:hover{transform:none}.touch-actions button:active{background:#61727d}
+  .touch-actions .touch-bomb{background:var(--control-accent);border-color:#ffe0b6;color:#17252e}.touch-actions .touch-bomb:active{background:#fff0ce}
+  .touch-help{display:block;color:#ffcf91}
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .match-screen{display:flex;flex-direction:column;min-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}
+  .arena-layout{flex:1;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.4fr) auto auto minmax(0,.6fr) auto}
+  .match-screen #arena{grid-row:2}
+  .match-status{grid-row:3}
+  .touch-controller[data-touch-panel="0"]{grid-row:5}
+  .touch-controller[data-touch-panel="1"]{grid-row:6}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-height:640px) {
+  .arena-layout{grid-template-rows:auto minmax(0,1fr) auto}
+  .match-screen #arena{grid-row:1}
+  .touch-controller[data-touch-panel="0"]{grid-row:3}
+  .touch-controller[data-touch-panel="1"]{grid-row:4}
+  .match-status{grid-row:5}
+  .match-screen[data-human-count="2"] .touch-stick{width:min(100%,86px)}
+  .match-screen[data-human-count="2"] .touch-controller{padding-block:4px;row-gap:4px}
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  .arena-layout{grid-template-columns:clamp(114px,17vw,160px) minmax(0,1fr) clamp(114px,17vw,160px);gap:8px}
+  .match-screen #arena{grid-column:2;grid-row:1;max-height:calc(100dvh - 116px)}
+  .match-status{grid-column:1/-1;grid-row:2}
+  .touch-controller{grid-template-columns:1fr;justify-items:stretch}
+  .touch-controller[data-touch-panel="0"]{grid-column:1;grid-row:1}
+  .touch-controller[data-touch-panel="1"]{grid-column:3;grid-row:1}
+  .touch-stick{width:min(100%,108px,29dvh)}
+  .touch-actions button{font-size:clamp(10px,1.8vw,14px)}
+  .match-screen[data-human-count="1"] .touch-controller{display:contents}
+  .match-screen[data-human-count="1"] .touch-stick{grid-column:1;grid-row:1}
+  .match-screen[data-human-count="1"] .touch-actions{grid-column:3;grid-row:1}
+}
+@media (max-width:640px) {
+  #ui > .hero {
+    min-height:clamp(170px,42vw,220px);
+    padding:18px 5%;
+  }
+  #ui > .hero h1 {
+    font-size:clamp(42px,11vw,62px);
+    margin:10px 0 15px;
+  }
+  #ui > .hero p { margin:0; }
+  #ui > .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin:12px 0;
+  }
+  #ui > .grid .card {
+    min-width:0;
+    padding:12px;
+  }
+  #ui > .grid .card:last-child { grid-column:1/-1; }
+  #ui > .grid .card b { font-size:clamp(16px,4.4vw,20px); }
+  #ui > .grid .card small { display:block; }
+  #ui > .collection-entry { padding:12px; }
+  #ui > .actions button,.panel button,.panel select,.panel input[type=color] { min-height:44px; }
+  .panel { padding:clamp(12px,4vw,20px); }
+  .panel h2 { font-size:clamp(23px,6vw,29px); }
+  .panel-heading { gap:8px; margin-bottom:16px; }
+  .panel-heading h2,.panel legend,.card small,.cosmetic figcaption { overflow-wrap:anywhere; }
+  .panel-heading button { padding:8px 10px; }
+  .fields {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .fields label { min-width:0; overflow-wrap:anywhere; }
+  .fields select,.fields input,.collection-loadout select,.upgrade-item select {
+    width:100%;
+    min-width:0;
+  }
+  .collection-loadout legend { max-width:100%; }
+  .collection-items {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));
+    gap:8px;
+  }
+  .cosmetic { padding:8px; }
+  .cosmetic small { letter-spacing:0; }
+  .panel > table:has(th:nth-child(3):last-child) { table-layout:fixed; }
+  .panel > table:has(th:nth-child(3):last-child) :is(td,th) {
+    padding:4px;
+    overflow-wrap:anywhere;
+  }
+  .panel > table:has(th:nth-child(3):last-child) button {
+    width:100%;
+    padding:6px 3px;
+    font-size:clamp(11px,3.2vw,14px);
+    overflow-wrap:anywhere;
+  }
+  .results-table-scroll {
+    width:100%;
+    overflow-x:auto;
+  }
+  .results-table-scroll table { min-width:480px; }
+  .results-table-scroll th { white-space:nowrap; }
+  .results-table-scroll td:first-child { overflow-wrap:anywhere; }
+}
+
+@media (pointer:coarse) {
+  html:has(#ui > .panel > .panel-heading) {
+    scroll-padding-top:calc(68px + env(safe-area-inset-top));
+  }
+  #ui > .panel > .panel-heading {
+    position:sticky;
+    top:env(safe-area-inset-top);
+    z-index:4;
+    align-items:center;
+    flex-wrap:nowrap;
+    margin-top:-6px;
+    padding:6px 0;
+    background:#1a2531;
+    box-shadow:0 6px 8px -6px #101823a0;
+  }
+  #ui > .panel > .panel-heading h2 {
+    flex:1;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  #ui > .panel > .panel-heading button {
+    flex:none;
+    max-width:52%;
+    min-height:44px;
+    padding:8px 10px;
+  }
+  #ui > .panel :is(select,input) {
+    min-height:44px;
+    font-size:16px;
+  }
+  #ui > .panel button,#ui > .grid .card,#ui > .collection-entry {
+    touch-action:manipulation;
+  }
+  #ui > .panel .actions button { min-height:44px; }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px) {
+  body:has(#ui > .hero) > header { padding-block:8px; }
+  #ui:has(> .hero) {
+    display:grid;
+    grid-template-columns:minmax(150px,1fr) minmax(0,2fr);
+    grid-template-areas:"hero modes" "hero cases" "hero navigation";
+    align-items:start;
+    gap:8px 12px;
+    padding-top:12px;
+  }
+  #ui > .hero {
+    grid-area:hero;
+    align-self:stretch;
+    min-height:180px;
+    padding:12px;
+  }
+  #ui > .hero h1 {
+    font-size:clamp(34px,6vw,57px);
+    margin:10px 0 15px;
+  }
+  #ui > .hero canvas{object-fit:cover;object-position:72% center}
+  #ui > .hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#112a359c,#112a3533);pointer-events:none}
+  #ui > .hero p { margin:0; }
+  #ui > .grid {
+    grid-area:modes;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+    margin:0;
+  }
+  #ui > .grid .card {
+    min-width:0;
+    padding:8px;
+  }
+  #ui > .grid .card:last-child { grid-column:auto; }
+  #ui > .grid .card span{font-size:19px}
+  #ui > .grid .card b { margin:4px 0; font-size:15px; }
+  #ui > .grid .card small { display:block;font-size:11px;letter-spacing:0;line-height:1.2 }
+  #ui > .collection-entry { grid-area:cases; padding:8px 10px; }
+  #ui > .actions {
+    grid-area:navigation;
+    gap:6px;
+    margin-top:0;
+  }
+  #ui > .actions button { min-height:44px; padding:6px 9px; font-size:14px; }
+  #ui:has(> .panel > .match-setup-fields) { padding-top:12px; }
+  #ui > .panel:has(> .match-setup-fields) { padding:12px 16px; }
+  .match-setup-fields {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+  }
+  .match-setup-fields label { min-width:0; }
+  #ui > .panel:has(> .match-setup-fields) h3 { margin:12px 0 6px; }
+  #ui > .panel:has(> .match-setup-fields) .gear-preview { width:68px; }
+  #ui > .panel:has(> .match-setup-fields) .collection-loadout { margin-top:6px; }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px) and (min-width:700px) {
+  .match-setup-fields { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (pointer:coarse) and (max-width:560px) {
+  .results-table-scroll{overflow:visible}
+  .results-table-scroll table{display:block;min-width:0}
+  .results-table-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .results-table-scroll tbody{display:grid;gap:8px}
+  .results-table-scroll tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:10px 12px;background:#17232e;border:1px solid #495763;border-radius:10px}
+  .results-table-scroll td{padding:0;border:0}
+  .results-table-scroll td:first-child{grid-column:1/-1;color:#ffcf91;font-weight:700}
+  .results-table-scroll td:not(:first-child)::before{content:attr(data-label);display:block;color:#aab8bc;font-size:12px}
+}
 </style>
 <header><div><span class="logo">✸</span> ФИТИЛЬ FM</div><small>АРКАДНЫЙ КЛУБ</small></header><main id="ui"></main><footer><span>✦ ФИТИЛЬ FM</span><span>ЛОКАЛЬНАЯ АРКАДА • 1–2 ИГРОКА</span></footer><script>
 'use strict';
@@ -337,6 +565,7 @@ class InputManager {
   constructor() {
     this.down=new Set();
     this.easterKeys=[];
+    this.touchSticks=new Map();
     onkeydown=e=>this.press(e);
     onkeyup=e=>this.down.delete(e.code);
     onblur=()=>{
@@ -347,6 +576,70 @@ class InputManager {
   reset() {
     this.down.clear();
     this.easterKeys.length=0;
+    this.clearTouch();
+  }
+  connectTouch(root) {
+    this.touchLayout=matchMedia('(pointer:coarse)');
+    document.addEventListener('visibilitychange',()=>{
+      if (this.touchLayout.matches && document.hidden && state.value==='play') state.set('pause');
+    });
+    root.addEventListener('pointerdown',e=>this.startTouch(e));
+    root.addEventListener('pointermove',e=>{
+      const stick=this.stickForPointer(e.pointerId);
+      if (stick) this.updateStick(stick,e);
+    });
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+      root.addEventListener(event,e=>this.endTouch(e.pointerId));
+    }
+    matchMedia('(orientation: portrait)').addEventListener('change',()=>this.clearTouch());
+  }
+  startTouch(e) {
+    if (e.button!==0||state.value!=='play'||game.strike) return;
+    const control=e.target.closest('[data-touch-stick],[data-touch-action]');
+    if (!control) return;
+    e.preventDefault();
+    const {touchStick,touchPlayer,touchAction}=control.dataset;
+    if (touchStick!==undefined) {
+      const player=Number(touchStick);
+      if (player>=game.cfg.humans||this.touchSticks.has(player)) return;
+      const stick={player,control,pointerId:e.pointerId,x:0,y:0};
+      this.touchSticks.set(player,stick);
+      control.setPointerCapture(e.pointerId);
+      this.updateStick(stick,e);
+      return;
+    }
+    const player=game.people[Number(touchPlayer)];
+    if (!player||player.bot) return;
+    this.move(player);
+    player.act(Number(touchAction));
+  }
+  stickForPointer(pointerId) {
+    for (const stick of this.touchSticks.values()) {
+      if (stick.pointerId===pointerId) return stick;
+    }
+  }
+  updateStick(stick,e) {
+    const box=stick.control.getBoundingClientRect();
+    const radius=Math.max(1,Math.min(box.width,box.height)*.32);
+    const dx=e.clientX-box.left-box.width/2;
+    const dy=e.clientY-box.top-box.height/2;
+    const distance=Math.hypot(dx,dy);
+    const scale=distance>radius*.18?1/Math.max(radius,distance):0;
+    stick.x=dx*scale;
+    stick.y=dy*scale;
+    stick.control.style.setProperty('--stick-x',stick.x*radius+'px');
+    stick.control.style.setProperty('--stick-y',stick.y*radius+'px');
+  }
+  endTouch(pointerId) {
+    const stick=this.stickForPointer(pointerId);
+    if (!stick) return;
+    this.touchSticks.delete(stick.player);
+    stick.control.style.removeProperty('--stick-x');
+    stick.control.style.removeProperty('--stick-y');
+    if (stick.control.hasPointerCapture(pointerId)) stick.control.releasePointerCapture(pointerId);
+  }
+  clearTouch() {
+    for (const {pointerId} of this.touchSticks.values()) this.endTouch(pointerId);
   }
   checkEasterCode(key) {
     this.easterKeys.push(key);
@@ -387,6 +680,11 @@ class InputManager {
     });
   }
   move(p) {
+    const stick=this.touchSticks.get(p.id);
+    if (stick&&(stick.x||stick.y)) {
+      p.aim(stick.x,stick.y);
+      return;
+    }
     const k=d.keys[p.id], v=i=>+this.down.has(k[i]);
     p.aim(v(3)-v(2),v(1)-v(0));
   }
@@ -1835,13 +2133,46 @@ for(const p of [...g.people].sort((a,b)=>a.y-b.y)){
   c.globalAlpha=1;
   const prefix=!p.bot&&g.cfg.humans===2 ? 'P'+(p.id+1)+' · ' : '';
   const team=[1,3].includes(g.cfg.mode)?' · '+(p.team+1):'';
-  label(c,prefix+p.name+team,x,y-32-lift,p.bot?10:12,'#142933',p.bot?undefined:'#fff');
+  if (!p.bot && input.touchLayout?.matches) {
+    label(c,g.cfg.humans===1?'ВЫ':'P'+(p.id+1),x,y-32-lift,19,'#142933','#fff');
+  } else {
+    label(c,prefix+p.name+team,x,y-32-lift,p.bot?10:12,'#142933',p.bot?undefined:'#fff');
+  }
   rect(c,x-12,y-29-lift,24,3,1,'#39454b');
   rect(c,x-12,y-29-lift,24*p.hp/p.max,3,1,'#dcff9a');
 }
 for(let e of g.explosions){c.globalAlpha=e.t/.38*.72;for(let i of e.cells){let p=xy(i);oval(c,p.x*S,p.y*S,23,23,e.c);oval(c,p.x*S,p.y*S,13*e.t/.38+3,12,'#fff6bb')}}c.globalAlpha=1;for(let p of g.fx.a){c.globalAlpha=Math.min(1,p.t*3);oval(c,p.x*S,p.y*S,3,3,p.c)}c.restore();if(g.strike)drawEasterStrike(c,g.strike)}
 const esc=s=>String(s).replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v])),tm=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),btn=(s,a,primary=false)=>'<button data-act="'+a+'" class="'+(primary?'primary':'')+'">'+s+'</button>',opt=(v,i,k)=>'<option value="'+i+'" '+(k==i?'selected':'')+'>'+v+'</option>';
 class UIManager{
+playView() {
+  const {map,humans}=game.cfg;
+  const buttons=['Бомба','Бросок','Удар','Рывок'];
+  const controls=Array.from({length:humans},(_,player)=>{
+    const number=player+1;
+    return '<div class="touch-controller" data-touch-panel="'+player+'" role="group" aria-label="Сенсорное управление игрока '+number+'">'+
+      (humans===2?'<span class="touch-player" aria-hidden="true">P'+number+'</span>':'')+
+      '<div class="touch-stick" data-touch-stick="'+player+'" role="group" aria-label="Движение"><span class="touch-stick-directions" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="touch-stick-knob" aria-hidden="true"></span></div>'+
+      '<div class="touch-actions">'+buttons.map((label,i)=>'<button type="button" '+(i===0?'class="touch-bomb" aria-label="Поставить или подорвать бомбу" ':'')+'data-touch-player="'+player+'" data-touch-action="'+(i+4)+'">'+label+'</button>').join('')+'</div></div>';
+  }).join('');
+  return '<section class="match-screen" data-human-count="'+humans+'"><div class="row match-header"><h2>'+maps[map]+'</h2>'+btn('Пауза','pause')+
+    '</div><div id="hud"></div><div class="arena-layout"><canvas id="arena" width="'+W*S+'" height="'+H*S+'"></canvas>'+
+    '<div class="match-status"><div id="players"></div><div id="feed"></div></div>'+controls+'</div></section>';
+}
+resultsView() {
+  const g=game;
+  const headings=['Боец','Очки раундов','Уничтожения','Смерти','Урон','Бонусы'];
+  const rows=[...g.people].sort((a,b)=>b.wins-a.wins||b.kills-a.kills).map(player=>{
+    const values=[esc(player.name),player.wins.toLocaleString('ru-RU'),player.kills,player.deaths,player.damage,player.items];
+    return '<tr role="row">'+values.map((value,i)=>'<td role="cell" data-label="'+headings[i]+'">'+value+'</td>').join('')+'</tr>';
+  }).join('');
+  return '<p>'+tm(g.elapsed)+' в бою · +'+g.xp+' XP</p>'+
+    (g.roundNotice?'<p>'+esc(g.roundNotice)+'</p>':'')+
+    '<p class="rewards">'+g.rewardBase+' жет. за матч'+(g.rewardBonus?' + '+g.rewardBonus+' за победу':'')+
+    ' · <strong>+'+g.tokens+' жет.</strong> · Баланс '+d.tokens+' жет.</p>'+
+    '<div class="results-table-scroll" tabindex="0" role="region" aria-label="Результаты игроков"><table role="table">'+
+    '<thead role="rowgroup"><tr role="row">'+headings.map(title=>'<th scope="col" role="columnheader">'+title+'</th>').join('')+'</tr></thead>'+
+    '<tbody role="rowgroup">'+rows+'</tbody></table></div><div class="actions">'+btn('Реванш','start',true)+btn('Кейсы и скины','collection')+'</div>';
+}
 collection() {
   const cards = Object.entries(cases).map(([kind, box]) => {
     const odds = caseOdds(kind);
@@ -1973,7 +2304,7 @@ drawCollection() {
     mascot(canvas.getContext('2d'),92,108,2.88,'#ff965b',0,0,0,preview==='skins'?cosmetic:undefined,preview==='hats'?cosmetic:undefined);
   }
 }
-constructor(){this.root=document.querySelector('#ui');this.root.onclick=e=>{let b=e.target.closest('[data-act]');if(!b)return;audio.unlock();audio.tone(470,.06);this.action(b.dataset.act)};this.root.onchange=e=>{let el=e.target,k=el.dataset.cfg;if(k){game.cfg[k]=+el.value;this.show()}let prop=el.dataset.prop;if(prop){let id=+el.dataset.id;d[prop][id]=['looks','heads','acc'].includes(prop)?+el.value:el.value.slice(0,16);save.save()}const kind=el.dataset.equip;
+constructor(){this.root=document.querySelector('#ui');input.connectTouch(this.root);this.root.onclick=e=>{let b=e.target.closest('[data-act]');if(!b)return;audio.unlock();audio.tone(470,.06);this.action(b.dataset.act)};this.root.onchange=e=>{let el=e.target,k=el.dataset.cfg;if(k){game.cfg[k]=+el.value;this.show()}let prop=el.dataset.prop;if(prop){let id=+el.dataset.id;d[prop][id]=['looks','heads','acc'].includes(prop)?+el.value:el.value.slice(0,16);save.save()}const kind=el.dataset.equip;
 if(kind && canEquip(kind,el.value)){
   d.equipped[kind][+el.dataset.id]=el.value;
   save.save();
@@ -2004,21 +2335,20 @@ else if(a.startsWith('upgrade-target-')&&!this.upgradePending){
 }
 else if(a.startsWith('case-')){this.caseResult=openCase(a.slice(5));this.show()}
 else if(['solo','duo','custom'].includes(a)){if(a!=='custom')g.cfg.humans=a==='solo'?1:2;state.set('setup')}else if(a==='start')g.start();else if(a==='settings'){this.back=state.value;state.set(a)}else if(a==='back')state.set(this.back||'menu');else if(a==='random'){Object.assign(g.cfg,{map:rand(7),mode:rand(4),time:pick([60,120,180]),skill:rand(4),hp:1+rand(5),freq:rand(4),bots:1+rand(11),rounds:1+rand(3),box:rand(2),friendly:rand(2),zone:rand(2)});this.show()}else if(a.startsWith('bind')){this.binding=a.slice(4).split('-').map(Number);this.show()}else state.set(a)}
-show(){let s=state.value,g=game,c=g.cfg,html='',nav=btn('← Главное меню','menu'),panel=(h,b,topNav='')=>'<section class="panel">'+(topNav?'<div class="panel-heading"><h2>'+h+'</h2>'+topNav+'</div>':'<h2>'+h+'</h2>')+b+'</section>',field=(k,title,values)=>'<label>'+title+'<select data-cfg="'+k+'">'+values.map(([i,v])=>opt(v,i,c[k])).join('')+'</select></label>',list=a=>a.map((v,i)=>[i,v]),nums=a=>a.map(v=>[v,v]);if(s==='menu'){html='<section class="hero"><canvas id="hero" width="1000" height="320"></canvas><div><small style="color:#e4e6b7">✦ АРЕНА В ПРЯМОМ ЭФИРЕ</small><h1>ФИТИЛЬ<br><i>FM</i></h1><p>Бросай бомбу. Уходи от взрыва.</p></div></section><div class="grid">'+[['solo','✸','Одиночная игра','Один против ботов'],['duo','◈','Игра вдвоём','Двое за одной клавиатурой'],['custom','⚙','Свой матч','Карты, команды и правила']].map(([a,i,h,v])=>'<button class="card" data-act="'+a+'"><span>'+i+'</span><b>'+h+'</b><small>'+v+'</small></button>').join('')+'</div><button class="collection-entry" data-act="collection"><span class="collection-entry-icon" aria-hidden="true">✦</span><span><strong>Кейсы и скины</strong><small>Жетоны: '+d.tokens+' · Апгрейдер</small></span><span class="collection-entry-arrow" aria-hidden="true">→</span></button><div class="actions">'+[['Настройки','settings'],['Управление','controls'],['Правила игры','rules'],['Статистика','stats']].map(v=>btn(...v)).join('')+'</div>'}
+show(){let s=state.value,g=game,c=g.cfg,html='',nav=btn('← Главное меню','menu'),panel=(h,b,topNav='')=>'<section class="panel">'+(topNav?'<div class="panel-heading"><h2>'+h+'</h2>'+topNav+'</div>':'<h2>'+h+'</h2>')+b+'</section>',field=(k,title,values)=>'<label>'+title+'<select data-cfg="'+k+'">'+values.map(([i,v])=>opt(v,i,c[k])).join('')+'</select></label>',list=a=>a.map((v,i)=>[i,v]),nums=a=>a.map(v=>[v,v]);if(s==='menu'){html='<section class="hero"><canvas id="hero" width="1000" height="320"></canvas><div><small style="color:#e4e6b7">✦ АРЕНА В ПРЯМОМ ЭФИРЕ</small><h1>ФИТИЛЬ<br><i>FM</i></h1><p>Бросай бомбу. Уходи от взрыва.</p></div></section><div class="grid">'+[['solo','✸','Одиночная игра','Один против ботов'],['duo','◈','Игра вдвоём','Двое на одном устройстве'],['custom','⚙','Свой матч','Карты, команды и правила']].map(([a,i,h,v])=>'<button class="card" data-act="'+a+'"><span>'+i+'</span><b>'+h+'</b><small>'+v+'</small></button>').join('')+'</div><button class="collection-entry" data-act="collection"><span class="collection-entry-icon" aria-hidden="true">✦</span><span><strong>Кейсы и скины</strong><small>Жетоны: '+d.tokens+' · Апгрейдер</small></span><span class="collection-entry-arrow" aria-hidden="true">→</span></button><div class="actions">'+[['Настройки','settings'],['Управление','controls'],['Правила игры','rules'],['Статистика','stats']].map(v=>btn(...v)).join('')+'</div>'}
 if(s==='collection')html=panel('Кейсы и скины',this.collection(),nav);
 if(s==='upgrade')html=panel('Апгрейдер',this.upgradeView(),nav);
-if(s==='setup'){let min=c.humans===1||c.mode===3?1:0;c.bots=Math.max(min,c.bots);html=panel('Подготовка матча','<div class="fields">'+[field('mode','Режим',list(modes)),field('map','Арена',list(maps)),field('humans','Игроки',nums([1,2])),field('bots','Боты',nums(Array.from({length:12-min},(_,i)=>i+min))),field('skill','Сложность',list(['Лёгкая','Средняя','Сложная','Эксперт'])),field('time','Раунд, секунд',nums([60,120,180,300])),field('rounds','Раундов',nums([1,2,3,5])),field('hp','Здоровье',nums([1,2,3,4,5])),field('freq','Усиления',list(['Нет','Редко','Обычно','Часто'])),...['friendly','box','zone'].map((k,i)=>field(k,['Дружественный огонь','Ящики','Сужение зоны'][i],list(['Нет','Да'])))].join('')+'</div><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(c.humans)+'</div><div class="actions">'+btn('Начать бой →','start',true)+btn('⚄ Случайные настройки','random')+'</div>',nav)}
-if(s==='play')html='<div class="row"><h2>'+maps[c.map]+'</h2>'+btn('Ⅱ Пауза','pause')+'</div><div id="hud"></div><canvas id="arena" width="'+W*S+'" height="'+H*S+'"></canvas><div id="players"></div><div id="feed"></div>';
+if(s==='setup'){let min=c.humans===1||c.mode===3?1:0;c.bots=Math.max(min,c.bots);html=panel('Подготовка матча','<div class="fields match-setup-fields">'+[field('mode','Режим',list(modes)),field('map','Арена',list(maps)),field('humans','Игроки',nums([1,2])),field('bots','Боты',nums(Array.from({length:12-min},(_,i)=>i+min))),field('skill','Сложность',list(['Лёгкая','Средняя','Сложная','Эксперт'])),field('time','Раунд, секунд',nums([60,120,180,300])),field('rounds','Раундов',nums([1,2,3,5])),field('hp','Здоровье',nums([1,2,3,4,5])),field('freq','Усиления',list(['Нет','Редко','Обычно','Часто'])),...['friendly','box','zone'].map((k,i)=>field(k,['Дружественный огонь','Ящики','Сужение зоны'][i],list(['Нет','Да'])))].join('')+'</div><h3>Экипировка</h3><div class="collection-loadout">'+this.loadout(c.humans)+'</div><div class="actions">'+btn('Начать бой →','start',true)+btn('⚄ Случайные настройки','random')+'</div>',nav)}
+if(s==='play')html=this.playView();
 if(s==='pause')html=panel('Пауза','<div class="actions">'+btn('Продолжить','play',true)+btn('Перезапустить матч','start')+btn('Настройки','settings')+nav+'</div>');
 if(s==='rules')html=panel('Правила игры','<p>В королевской битве побеждает последний выживший. В командной битве нужно вывести из игры всю команду соперников. Если время истекло, победу определяет оставшееся здоровье.</p><p>В бою на очки бойцы возрождаются через две секунды. Побеждает тот, у кого больше уничтожений. В выживании продержитесь до конца таймера под натиском волн.</p><p>Стены укрывают от взрыва, ящики разрушаются. Собирайте значки на полу, чтобы улучшить бойца или сменить тип бомбы. Дистанционную бомбу подрывает повторная установка. Лава и красная зона отнимают здоровье, падение с острова выводит бойца из игры.</p>',nav);
 if(s==='stats')html=panel('Статистика','<p>Уровень '+(1+Math.floor(d.xp/100))+' · '+d.xp+' XP</p><p>Матчей '+d.matches+' · Побед '+d.wins+' · Поражений / ничьих '+(d.matches-d.wins)+' · Уничтожений '+d.kills+'</p><h3>Достижения</h3><p>'+[[d.matches,'Первый эфир'],[d.wins,'Первая победа'],[d.kills>=10,'Десять нокаутов'],[d.xp>=100,'Корона открыта']].map(([v,n])=>(v?'★ ':'☆ ')+n).join('　')+'</p>'+nav);
-if(s==='controls')html=panel('Управление','<p>Нажмите кнопку и затем свободную клавишу. Esc — пауза, M — звук.</p><table><tr><th>Действие</th><th>Игрок 1</th><th>Игрок 2</th></tr>'+actions.map((v,i)=>'<tr><td>'+v+'</td>'+d.keys.map((k,p)=>'<td>'+btn(this.binding?.join('-')===p+'-'+i?'Нажмите клавишу':k[i],'bind'+p+'-'+i)+'</td>').join('')+'</tr>').join('')+'</table>',nav);
+if(s==='controls')html=panel('Управление','<p class="touch-help">В матче удерживайте и отклоняйте джойстик для движения. Бомба, бросок, удар и рывок находятся рядом. В игре вдвоём у каждого свои кнопки.</p><p>Чтобы изменить клавиатурное управление, нажмите кнопку и затем свободную клавишу. Esc — пауза, M — звук.</p><table><tr><th>Действие</th><th>Игрок 1</th><th>Игрок 2</th></tr>'+actions.map((v,i)=>'<tr><td>'+v+'</td>'+d.keys.map((k,p)=>'<td>'+btn(this.binding?.join('-')===p+'-'+i?'Нажмите клавишу':k[i],'bind'+p+'-'+i)+'</td>').join('')+'</tr>').join('')+'</table>',nav);
 if(s==='settings'){let controls=(p,prop,title,vals)=>'<label>'+title+'<select data-prop="'+prop+'" data-id="'+p+'">'+vals.map((v,i)=>opt(v,i,d[prop][p])).join('')+'</select></label>';html=panel('Настройки','<div class="fields">'+['music','sfx'].map((k,i)=>'<label>'+['Музыка','Эффекты'][i]+'<input type="range" min="0" max="1" step=".05" data-vol="'+k+'" value="'+d[k]+'"></label>').join('')+'</div>'+[0,1].map(p=>'<h3>Игрок '+(p+1)+'</h3><div class="fields">'+[['names','Имя','text'],['coats','Цвет костюма','color'],['fx','Цвет взрыва','color']].map(([k,n,t])=>'<label>'+n+'<input maxlength="16" type="'+t+'" data-prop="'+k+'" data-id="'+p+'" value="'+esc(d[k][p])+'"></label>').join('')+controls(p,'looks','Боец',names.slice(0,8))+controls(p,'heads','Шлем',['Стандарт','Угловой','Круглый'])+controls(p,'acc','Аксессуар',d.xp>=100?['Нет','Звезда','Корона']:['Нет','Звезда'])+'</div>').join(''),this.back==='pause'?btn('← Назад к паузе','back'):nav)}
-if(s==='results')html=panel(esc(g.title),'<p>'+tm(g.elapsed)+' в бою · +'+g.xp+' XP</p>'+
-  (g.roundNotice?'<p>'+esc(g.roundNotice)+'</p>':'')+
-  '<p class="rewards">'+g.rewardBase+' жет. за матч'+(g.rewardBonus?' + '+g.rewardBonus+' за победу':'')+
-  ' · <strong>+'+g.tokens+' жет.</strong> · Баланс '+d.tokens+' жет.</p><table><tr><th>Боец</th><th>Очки раундов</th><th>Уничтожения</th><th>Смерти</th><th>Урон</th><th>Бонусы</th></tr>'+[...g.people].sort((a,b)=>b.wins-a.wins||b.kills-a.kills).map(p=>'<tr><td>'+esc(p.name)+'</td>'+[p.wins.toLocaleString('ru-RU'),p.kills,p.deaths,p.damage,p.items].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</table><div class="actions">'+btn('Реванш','start',true)+btn('Кейсы и скины','collection')+'</div>',nav);this.root.innerHTML=html;if(s==='collection'||s==='upgrade')this.drawCollection();if(s==='collection'||s==='setup')this.drawLoadout();if(s==='play')this.hud()}
-hud(){let g=game,c=g.cfg;document.querySelector('#hud').textContent=modes[c.mode]+'　•　'+tm(Math.max(0,g.time))+'　•　Раунд '+g.round+'/'+c.rounds+'　•　В строю '+g.people.filter(p=>p.alive).length+(c.mode===3?'　•　Волна '+g.wave:'');document.querySelector('#players').innerText=g.people.slice(0,c.humans).map(p=>p.name+'　♥ '+Math.max(0,p.hp)+'/'+p.max+'　'+icons[p.type]+' '+types[p.type]+' ×'+(p.cap-g.bombs.filter(b=>b.owner===p&&!b.dead).length)+'　↻ '+p.cd.toFixed(1)+'с　Удар '+p.hit.toFixed(1)+'с　Рывок '+p.dash.toFixed(1)+'с　Счёт '+p.kills+(p.shield?'　⬡ Щит':'')+(p.inv>.5?'　★ Защита':'')).join('\n');document.querySelector('#feed').textContent=g.logs.length?g.logs.join('　•　'):g.feed}}
+if(s==='results')html=panel(esc(g.title),this.resultsView(),nav);this.root.innerHTML=html;if(s==='collection'||s==='upgrade')this.drawCollection();if(s==='collection'||s==='setup')this.drawLoadout();if(s==='play')this.hud()}
+hud(){let g=game,c=g.cfg;const hudParts=[modes[c.mode],tm(Math.max(0,g.time)),'Раунд '+g.round+'/'+c.rounds,'В строю '+g.people.filter(p=>p.alive).length];
+if(c.mode===3)hudParts.push('Волна '+g.wave);
+document.querySelector('#hud').textContent=hudParts.join(input.touchLayout.matches?' · ':'　•　');document.querySelector('#players').innerText=g.people.slice(0,c.humans).map(p=>p.name+'　♥ '+Math.max(0,p.hp)+'/'+p.max+'　'+icons[p.type]+' '+types[p.type]+' ×'+(p.cap-g.bombs.filter(b=>b.owner===p&&!b.dead).length)+'　↻ '+p.cd.toFixed(1)+'с　Удар '+p.hit.toFixed(1)+'с　Рывок '+p.dash.toFixed(1)+'с　Счёт '+p.kills+(p.shield?'　⬡ Щит':'')+(p.inv>.5?'　★ Защита':'')).join('\n');document.querySelector('#feed').textContent=g.logs.length?g.logs.join('　•　'):g.feed}}
 const ui=new UIManager();state.set('menu');
 })();</script></html>
 
